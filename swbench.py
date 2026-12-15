@@ -963,13 +963,15 @@ def main_window_hung(pid):
 
 class Watch(threading.Thread):
     """落ちるまでの試験の間，1 秒ごとに値を採り，ファイルへ書き足す（PC ごと止まっても直前の値が残る）．
-    応答なしが kill_after 秒続いたら，このベンチが起動した SOLIDWORKS を終わらせる．"""
+    応答なしで CPU も使っていない状態が kill_after 秒続いたら，このベンチが起動した SOLIDWORKS を終わらせる．
+    （API の重い処理の間は窓が応答なしになるが，CPU を使っていれば処理中なので止めない）"""
 
     def __init__(self, pid, path, kill_after, counters):
         super().__init__(daemon=True)
         self.pid, self.path, self.kill_after, self.counters = pid, path, kill_after, counters
         self.last, self.hung_since, self.killed = {}, None, False
         self.label = ""
+        self._cpu_prev = None
         self._stop_evt = threading.Event()
 
     def run(self):
@@ -980,18 +982,24 @@ class Watch(threading.Thread):
                     mi, ms = p.memory_info(), memstatus()
                     gdi, user = gui_handles(self.pid)
                     hung = main_window_hung(self.pid)
+                    ct = p.cpu_times()
+                    cpu_now = ct.user + ct.system
+                    cores = (cpu_now - self._cpu_prev) if self._cpu_prev is not None else 0.0
+                    self._cpu_prev = cpu_now
+                    stuck = hung and cores < 0.05        # 応答なしで CPU も止まっている
                     s = {"time": datetime.now().isoformat(timespec="seconds"), "step": self.label,
                          "private": getattr(mi, "private", mi.vms) / 2**20, "ws": mi.rss / 2**20,
                          "avail": ms.ullAvailPhys / 2**20, "commit_free": ms.ullAvailPageFile / 2**20,
-                         "gdi": gdi, "user": user, "handles": p.num_handles(), "threads": p.num_threads(), "hung": hung}
+                         "gdi": gdi, "user": user, "handles": p.num_handles(), "threads": p.num_threads(), "hung": hung,
+                         "cpu_cores": round(cores, 2), "stuck": stuck}
                     s.update(self.counters.sample())
                     self.last = s
                     f.write(json.dumps(s, ensure_ascii=False) + "\n")
                     f.flush()
-                    if hung:
+                    if stuck:
                         self.hung_since = self.hung_since or time.time()
                         if self.kill_after and time.time() - self.hung_since > self.kill_after and not self.killed:
-                            log(f"  ! {self.kill_after:.0f} 秒応答なし．SOLIDWORKS を終わらせる")
+                            log(f"  ! {self.kill_after:.0f} 秒応答なしで CPU も使っていない．SOLIDWORKS を終わらせる")
                             self.killed = True
                             p.kill()
                     else:
@@ -1015,6 +1023,19 @@ STRESS = {"tiny": dict(churn=20, parts=64, windows=8, overlap=16, chain=50, step
           "small": dict(churn=100, parts=512, windows=32, overlap=64, chain=200, step=256),
           "medium": dict(churn=400, parts=8192, windows=128, overlap=512, chain=1600, step=4096),
           "large": dict(churn=6000, parts=65536, windows=1024, overlap=1024, chain=12800, step=32768)}
+
+
+# swFileLoadError_e（swconst.tlb より）．開けないときの理由を名前で残す
+LOAD_ERRORS = {1: "swGenericError", 2: "swFileNotFoundError", 4: "swIdMatchError", 1024: "swInvalidFileTypeError",
+               8192: "swFutureVersion", 65536: "swFileWithSameTitleAlreadyOpen", 262144: "swLowResourcesError",
+               524288: "swNoDisplayData", 1048576: "swAddinInteruptError", 2097152: "swFileRequiresRepairError",
+               4194304: "swFileCriticalDataRepairError（資源が尽きたときにも出る．中身の同じファイルでも出た）",
+               8388608: "swApplicationBusy"}
+
+
+def load_error(v):
+    names = [n for b, n in LOAD_ERRORS.items() if v & b]
+    return f"{v}（{'，'.join(names)}）" if names else str(v)
 
 
 class Heavy:
@@ -1085,7 +1106,7 @@ class Heavy:
         return n, bad
 
     def unit_part(self, path, side, holes, bosses):
-        d = self.app.NewDocument(self.tpl["part"], 0, 0, 0)
+        d = self.new_doc(self.tpl["part"], 0, 0, 0)
         self.quiet(d, True)
         self.plate(d, side, 10, holes, bosses)
         pn = [f.Name for f in self.planes3(d)]
@@ -1154,7 +1175,7 @@ class Heavy:
             subs = []
             nm = 0
             for j in range(K):
-                a = self.app.NewDocument(self.tpl["asm"], 0, 0, 0)
+                a = self.new_doc(self.tpl["asm"], 0, 0, 0)
                 self.quiet(a, True)
                 ps = parts[j * S_:(j + 1) * S_]
                 comps = self.add_many(a, ps, [(i * 45.0, 0, 0) for i in range(len(ps))])
@@ -1164,7 +1185,7 @@ class Heavy:
                 self.save_as(a, sp)
                 self.app.CloseDoc(call0(a, "GetTitle"))
                 subs.append(sp)
-            a = self.app.NewDocument(self.tpl["asm"], 0, 0, 0)
+            a = self.new_doc(self.tpl["asm"], 0, 0, 0)
             self.quiet(a, True)
             apn = [f.Name for f in self.planes3(a)]
             sl = [s for s in subs for _ in range(inst)]
@@ -1185,7 +1206,7 @@ class Heavy:
                 e, w_ = byref_int(), byref_int()
                 d = self.app.OpenDoc6(str(top), ASM, opts, "", e, w_)
                 if d is None:
-                    raise RuntimeError(f"開けない err={e.value}")
+                    raise RuntimeError(f"開けない err={load_error(e.value)}")
                 holder[key] = d
             return f
         self.measure(P + "開く（大規模設計レビュー）", opener(1 | 4, "ldr"))
@@ -1392,7 +1413,7 @@ class Heavy:
 
         def insert():
             self.busy(True)
-            n = self.app.NewDocument(self.tpl["asm"], 0, 0, 0)
+            n = self.new_doc(self.tpl["asm"], 0, 0, 0)
             self.quiet(n, True)
             self.add_many(n, [imp], [(0, 0, 0)])
             n.ForceRebuild3(False)
@@ -1477,13 +1498,16 @@ class Heavy:
         for k, why in plan:
             log(f"  {k:<8} {why}")
         t_end = time.time() + self.args.stress_minutes * 60
-        for k, _ in plan:
-            if time.time() > t_end:
+        for i, (k, _) in enumerate(plan):
+            now = time.time()
+            if now > t_end:
                 self.results["notes"].append(f"落ちるまでの試験の時間（{self.args.stress_minutes} 分）を過ぎたので {k} は飛ばした")
                 continue
+            # 残りの時間を残りの攻め方で分ける（最初の攻め方が時間を使い切って後ろが飛ばないように）
+            t_k = now + (t_end - now) / (len(plan) - i)
             fn = getattr(self, "attack_" + k)
-            log(f"\n■ 攻める: {k}")
-            self.results["stress"]["attacks"][k] = self.attack(k, fn, lim[k], t_end)
+            log(f"\n■ 攻める: {k}（{(t_k - now) / 60:.0f} 分まで）")
+            self.results["stress"]["attacks"][k] = self.attack(k, fn, lim[k], t_k)
 
     def attack(self, name, fn, limit, t_end):
         """fn(watch) を回す．落ちた・止まった・上限・時間切れで終わる．"""
@@ -1519,11 +1543,14 @@ class Heavy:
                     log(f"    - {d}")
                 self.reconnect()
             else:
-                try:
-                    self.close_ours()
-                except Exception:
-                    pass
                 log(f"  → {out['result']}")
+                if str(out.get("result", "")).startswith("失敗"):
+                    self.restart_sw()
+                else:
+                    try:
+                        self.close_ours()
+                    except Exception:
+                        pass
         return out
 
     def step(self, out, label, fn):
@@ -1553,6 +1580,35 @@ class Heavy:
             return True
         except Exception:
             return False
+
+    def new_doc(self, tpl, *a):
+        """NewDocument が None を返す（資源が尽きた）ときは分かる例外にする．"""
+        d = self.app.NewDocument(tpl, *a)
+        if d is None:
+            raise RuntimeError(f"新しい文書を作れない（資源が尽きた可能性）: {tpl}")
+        return d
+
+    def restart_sw(self):
+        """生きているが資源の尽きた SOLIDWORKS を閉じて起動し直す（次の攻め方をきれいな状態で始める）．"""
+        log("  資源が尽きたので SOLIDWORKS を閉じて起動し直す")
+        try:
+            M(self.app, "CloseAllDocuments")(True)
+        except Exception:
+            pass
+        try:
+            M(self.app, "ExitApp")()
+        except Exception:
+            pass
+        for _ in range(120):
+            if not psutil.pid_exists(self.pid):
+                break
+            time.sleep(0.5)
+        if psutil.pid_exists(self.pid):
+            try:
+                psutil.Process(self.pid).kill()
+            except Exception:
+                pass
+        self.reconnect()
 
     def reconnect(self):
         """落ちたあと，SOLIDWORKS を起動し直す．"""
@@ -1600,7 +1656,7 @@ class Heavy:
             def f():
                 self.busy(True)
                 for i in range(i0, i0 + 10):
-                    d = self.app.NewDocument(self.tpl["part"], 0, 0, 0)
+                    d = self.new_doc(self.tpl["part"], 0, 0, 0)
                     self.quiet(d, True)
                     self.plate(d, 60, 8, 3, 2)
                     self.save_as(d, w / f"c_{i:05d}.SLDPRT")
@@ -1644,7 +1700,7 @@ class Heavy:
 
             def build():
                 self.busy(True)
-                a = self.app.NewDocument(self.tpl["asm"], 0, 0, 0)
+                a = self.new_doc(self.tpl["asm"], 0, 0, 0)
                 self.quiet(a, True)
                 self.add_many(a, paths, [((i % cols) * 110.0, (i // cols) * 110.0, 0) for i in range(n)])
                 self.save_as(a, ap)
@@ -1676,7 +1732,7 @@ class Heavy:
 
             def build():
                 self.busy(True)
-                a = self.app.NewDocument(self.tpl["asm"], 0, 0, 0)
+                a = self.new_doc(self.tpl["asm"], 0, 0, 0)
                 self.quiet(a, True)
                 self.add_many(a, paths, [((i % cols) * 110.0, (i // cols) * 110.0, 0) for i in range(n)])
                 holder["a"] = a
@@ -1716,7 +1772,7 @@ class Heavy:
 
             def build():
                 self.busy(True)
-                a = self.app.NewDocument(self.tpl["asm"], 0, 0, 0)
+                a = self.new_doc(self.tpl["asm"], 0, 0, 0)
                 self.quiet(a, True)
                 self.add_many(a, paths, [((i % 8) * 7.0, (i // 8 % 8) * 7.0, (i // 64) * 3.0) for i in range(n)])
                 holder["a"] = a
@@ -1742,7 +1798,7 @@ class Heavy:
 
             def build():
                 self.busy(True)
-                a = self.app.NewDocument(self.tpl["asm"], 0, 0, 0)
+                a = self.new_doc(self.tpl["asm"], 0, 0, 0)
                 self.quiet(a, True)
                 comps = self.add_many(a, paths, [(i * 35.0, 0, 0) for i in range(n)])
                 nm, bad = self.chain(a, comps, pn, 35.0, axis=2, conflicts=max(1, n // 20))
@@ -1994,7 +2050,7 @@ class Bench(Heavy):
         e, w = byref_int(), byref_int()
         doc = self.app.OpenDoc6(str(path), kind, 1, "", e, w)
         if doc is None:
-            raise RuntimeError(f"開けない: {path} err={e.value}")
+            raise RuntimeError(f"開けない: {path} err={load_error(e.value)}")
         return doc
 
     def close_ours(self):
@@ -2086,16 +2142,18 @@ class Bench(Heavy):
         self.set_display(doc, "shaded")
         try:
             ext.ViewDisplayRealView = True
-            caps["realview"] = bool(ext.ViewDisplayRealView)
+            ok = bool(ext.ViewDisplayRealView)
         except Exception as e:
-            caps["realview"] = False
-            caps["realview_error"] = str(e)
-        if caps["realview"]:
+            ok = False
+            caps[f"realview_error_{prefix}"] = str(e)
+        caps[f"realview_{prefix}"] = ok                       # モデルごと（部品では使えてアセンブリでは切られることがある）
+        caps["realview"] = bool(caps.get("realview")) or ok
+        if ok:
             M(doc, "GraphicsRedraw2")
             out[f"{prefix}_realview_max"] = self.measure(f"描画 {prefix} RealView", lambda: self.frames(doc, n), store=False)
             ext.ViewDisplayRealView = False
         else:
-            log("  RealView は使えない（GPU が認定されていない・設定で切ってある）")
+            log(f"  RealView は {prefix} で使えない（GPU が認定されていない・設定で切ってある・このモデルでは切られる）")
         parts = self.part_docs_of(doc)
         prev = []
         try:
@@ -2134,7 +2192,7 @@ class Bench(Heavy):
 
         def model_part():
             self.busy(True)
-            doc = self.app.NewDocument(self.tpl["part"], 0, 0, 0)
+            doc = self.new_doc(self.tpl["part"], 0, 0, 0)
             self.quiet(doc, True)
             self.plate(doc, 200, 10, s["perf"], s["feat"])
             holder["doc"] = doc
@@ -2156,7 +2214,7 @@ class Bench(Heavy):
 
         def make_unit():
             self.busy(True)
-            d = self.app.NewDocument(self.tpl["part"], 0, 0, 0)
+            d = self.new_doc(self.tpl["part"], 0, 0, 0)
             self.quiet(d, True)
             self.plate(d, 40, 10, s["unit"], 4)
             self.save_as(d, unit)
@@ -2175,7 +2233,7 @@ class Bench(Heavy):
 
         def build_asm():
             self.busy(True)
-            a = self.app.NewDocument(self.tpl["asm"], 0, 0, 0)
+            a = self.new_doc(self.tpl["asm"], 0, 0, 0)
             self.quiet(a, True)
             title = call0(a, "GetTitle")
             k = 0
@@ -2263,7 +2321,7 @@ class Bench(Heavy):
 
     def _drawing(self, asm_path):
         self.busy(True)
-        d = self.app.NewDocument(self.tpl["drw"], 12, 0.42, 0.297)
+        d = self.new_doc(self.tpl["drw"], 12, 0.42, 0.297)
         if d is None:
             raise RuntimeError("図面を作れない")
         ok = M(d, "Create3rdAngleViews2", str(asm_path))
@@ -2479,19 +2537,27 @@ def verdict(res):
                          "プロ向けとゲーム向けの GPU で差が出ると言われるのは，エッジ・隠線・RealView・透明の重さ．GPU を替えた前後で比べる")
     caps = res.get("graphics_caps", {})
     if "realview" in caps:
-        lines.append(f"- RealView: {'使える' if caps['realview'] else '使えない（GPU が認定されていないか，設定で切ってある）'}")
+        per = [f"{lab} {'使える' if caps[f'realview_{pre}'] else '使えない'}"
+               for pre, lab in (("part", "部品"), ("asm", "アセンブリ"), ("big", "大規模")) if f"realview_{pre}" in caps]
+        lines.append(f"- RealView: {'使える' if caps['realview'] else '使えない（GPU が認定されていないか，設定で切ってある）'}"
+                     + (f"（{'，'.join(per)}）" if per else ""))
     vt = res["system"].get("vram_total_mb")
-    peak_vram = max([m.get("vram_adapter", 0) for m in list(tests.values()) + list(g.values()) if isinstance(m, dict)] or [0])
-    peak_shared = max([m.get("shared_sw", 0) for m in list(tests.values()) + list(g.values()) if isinstance(m, dict)] or [0])
-    if vt:
+    # 単体・手作業・落ちるまでの各段をまとめて，VRAM とメモリの最大を見る
+    st_steps = [m for a in (res.get("stress") or {}).get("attacks", {}).values() for m in a.get("steps", [])]
+    allm = [m for m in list(tests.values()) + list(g.values()) + st_steps if isinstance(m, dict) and m.get("seconds") is not None]
+    peak_vram = max([m.get("vram_adapter", 0) for m in allm] or [0])
+    peak_shared = max([m.get("shared_sw", 0) for m in allm] or [0])
+    if vt and peak_vram:
         lines.append(f"- VRAM: 最大 {peak_vram:,} MB / {vt:,} MB（{peak_vram / vt * 100:.0f}%）．"
                      + ("足りていない．VRAM の多い GPU が効く" if peak_vram > 0.9 * vt else "足りている")
                      + (f"．共有 GPU メモリを {peak_shared:,} MB 使った（VRAM から溢れた分を含む）" if peak_shared > 256 else ""))
     ram = res["system"]["ram_gb"] * 1024
-    peak_ram = max([m.get("ram_private", 0) for m in tests.values()] or [0])
-    min_av = min([m.get("avail_min", 1e9) for m in tests.values() if "avail_min" in m] or [0])
-    lines.append(f"- メモリ: SOLIDWORKS が最大 {peak_ram:,} MB，空きの最小 {min_av:,} MB / {ram:,.0f} MB．"
-                 + ("不足している．メモリの増設が効く" if min_av < 0.1 * ram else "足りている"))
+    peak_ram = max([m.get("ram_private", 0) for m in allm] or [0])
+    avs = [m["avail_min"] for m in allm if m.get("avail_min")]
+    if peak_ram and avs:
+        min_av = min(avs)
+        lines.append(f"- メモリ: SOLIDWORKS が最大 {peak_ram:,} MB，空きの最小 {min_av:,} MB / {ram:,.0f} MB．"
+                     + ("不足している．メモリの増設が効く" if min_av < 0.1 * ram else "足りている"))
     disk = [d for d in res.get("disk", []) if "error" not in d]
     if disk:
         d = disk[0]
@@ -2515,7 +2581,9 @@ def verdict(res):
             extra = "，".join(f"{x} {a[x]}" for x in ("max_step_parts", "max_parts", "max_windows", "max_overlap", "max_chain",
                                                       "leak_mb_per_100", "gdi_per_100", "slowdown") if x in a)
             diag = a.get("diagnosis", [])
-            lines.append(f"- 落ちるまで（{head}）: {a.get('result')}．{extra}" + (f"．{diag[0]}" if diag else ""))
+            last = (a.get("steps") or [{}])[-1].get("label")
+            parts = [str(a.get("result")), extra, f"最後の段 {last}" if last else ""] + diag[:3]
+            lines.append(f"- 落ちるまで（{head}）: " + "．".join(x for x in parts if x))
     mem = res["sweeps"].get("memory")
     if mem:
         base_t = res["tests"].get("アセンブリを開く（2 回目）", {}).get("seconds")
@@ -2818,7 +2886,7 @@ def main():
     r.add_argument("--attacks", help="落ちるまでの攻め方と順（churn,parts,step,windows,overlap,chain）．省くと前半の結果で決める")
     r.add_argument("--floor-gb", type=float, default=1.0,
                    help="コミットの空きがこれを下回ったら攻めるのを止める（PC ごと止まらないように．0 で止めない．既定 1）")
-    r.add_argument("--kill-hung", type=float, default=600, help="応答なしがこの秒数続いたら SOLIDWORKS を終わらせる（0 で待ち続ける．既定 600）")
+    r.add_argument("--kill-hung", type=float, default=600, help="応答なしで CPU も使っていない状態がこの秒数続いたら SOLIDWORKS を終わらせる（0 で待ち続ける．既定 600）")
     r.add_argument("--history-days", type=int, default=90, help="過去の異常終了を調べる日数（既定 90）")
     r.add_argument("--disk-mb", type=int, default=1024, help="SSD の速度を測るファイルの大きさ MB（0 で測らない．既定 1024）")
     r.add_argument("--disk", action="append", help="SSD の速度をほかにも測るフォルダ（例 D:\\CAD．何度でも）")

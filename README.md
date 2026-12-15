@@ -67,7 +67,7 @@ python swbench.py compare results/before.json results/after.json
 | `chain` | 合致の連鎖を倍々に長くし，競合を混ぜて再構築する | 1 コアの速さ，合致のソルバ |
 
 攻める順は，過去 `--history-days` 日の異常終了（イベントログ）と前半で使った VRAM・メモリの割合で決める（`--attacks` で指定もできる）．
-それぞれ，落ちる・応答なしが `--kill-hung` 秒続く・1 段が `--step-limit` 秒を超える・上限に届く・`--stress-minutes` を使い切る，のどれかで次へ進む．
+それぞれ，落ちる・応答なしで CPU も使わない状態が `--kill-hung` 秒続く・1 段が `--step-limit` 秒を超える・上限に届く・`--stress-minutes` を残りの攻め方の数で割った持ち時間を使い切る，のどれかで次へ進む．
 コミットの空きが `--floor-gb` を下回ったら PC ごと止まらないように止める（0 で止めない）．
 落ちたら，直前の値（メモリ，コミット，VRAM，共有 GPU メモリ，GDI/USER ハンドル），イベントログ（落ちたモジュールと例外コード），
 SOLIDWORKS の SolidWorksPerformance.log から原因を見立て，SOLIDWORKS を起動し直して次の攻め方へ進む．
@@ -122,7 +122,7 @@ GeForce とプロ向け GPU の評判を確かめるには，交換の前後の 
 | `--disk D:\CAD` / `--disk-mb 1024` | SSD の速さをほかのドライブでも測る / 測るファイルの大きさ（0 で測らない） |
 | `--attacks churn,parts` | 落ちるまでの攻め方と順 |
 | `--stress-minutes 180` / `--step-limit 900` | 落ちるまでの試験の最長の分 / 1 段の最長の秒 |
-| `--floor-gb 1` / `--kill-hung 600` | コミットの空きの下限 / 応答なしで終わらせるまでの秒 |
+| `--floor-gb 1` / `--kill-hung 600` | コミットの空きの下限 / 応答なしで CPU も使わない状態が続いたら終わらせるまでの秒 |
 | `--keep` | 作ったモデルを消さない |
 | `--no-restart` / `--no-quiet` / `--no-wait` | 再起動しない / 電源プランと優先度を変えない / 落ち着くのを待たない |
 

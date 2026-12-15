@@ -1,0 +1,517 @@
+CPU Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz / RAM 47.9 GB / GPU NVIDIA Quadro K2000, Microsoft Remote Display Adapter
+
+過去 90 日の SOLIDWORKS の異常終了を調べる
+  2026-12-15T05:37:33 BEX64                                   原因の手がかりなし
+  2026-12-15T05:37:29 異常終了         sldacisiopu.dll_unloaded c0000005  アクセス違反（壊れた・解放済みのメモリを触った）
+  2026-12-15T05:10:40 異常終了         sldasmu.dll      c0000005  アセンブリの処理（sldasmu）の中で落ちた．アクセス違反（壊れた・解放済みのメモリを触った）
+  2026-12-06T19:53:04 異常終了         ntdll.dll        c0000374  ヒープ破損．長い作業で壊れたメモリ管理，アドイン，メモリ（DIMM）の不安定で起きる．何度も出るならメモリの検査（Windows メモリ診断
+  2026-12-06T12:24:39 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-06T12:24:38 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-06T12:24:36 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-06T12:24:34 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-06T12:24:34 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-06T12:24:34 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-06T12:24:32 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-06T12:24:32 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-06T12:24:31 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-04T13:09:49 異常終了         ntdll.dll        c0000374  ヒープ破損．長い作業で壊れたメモリ管理，アドイン，メモリ（DIMM）の不安定で起きる．何度も出るならメモリの検査（Windows メモリ診断
+  2026-12-04T13:09:25 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+
+ほかの負荷を調べる（3 秒）
+  Code.exe                          29.0%
+  SshRegister.exe                    6.2%
+  System                             1.9%
+  dwm.exe                            1.9%
+  MsMpEng.exe                        1.4%
+  codex.exe                          1.4%
+  PfuSshImgProc.exe                  1.0%
+  ! SOLIDWORKS 以外で合計 43%（1 コア = 100%）使っている．ブラウザ，同期，更新などを止めると測り方が安定する
+  電源プランを高パフォーマンスにした（終わったら戻す）
+
+SSD の速度を測る: C:\Users\11BIGS~1\AppData\Local\Temp（1024 MB，キャッシュを通さない）
+  ! 'cp932' codec can't encode character '\xb5' in position 63: illegal multibyte sequence
+
+SOLIDWORKS に接続する
+  起動 4.2 秒
+  SOLIDWORKS 2024（32.5.0，32.5.0.48）C:\PROGRA~1\SOLIDW~1\SOLIDW~4
+
+■ 部品
+  モデリング（API）                      55.74 秒  CPU  1.12 コア  GPU   0.0%  VRAM    787 MB  RAM   1179 MB  [CPU 1 コア]
+  部品の保存                            4.08 秒  CPU  0.99 コア  GPU   0.0%  VRAM    761 MB  RAM   1026 MB  [CPU 1 コア]
+  部品の再構築                          20.49 秒  CPU  1.05 コア  GPU   0.0%  VRAM    783 MB  RAM   1228 MB  [CPU 1 コア]
+  部品の質量特性                          0.00 秒  CPU  0.00 コア  GPU   0.0%  VRAM      0 MB  RAM      0 MB  [-]
+  描画 part_shaded_edges_max         2.91 秒  CPU  1.91 コア  GPU  88.8%  VRAM    719 MB  RAM    938 MB  [GPU]
+  描画 part_shaded_max               1.59 秒  CPU  1.86 コア  GPU  90.3%  VRAM    711 MB  RAM    906 MB  [GPU]
+  描画 part_hlr_max                  4.29 秒  CPU  1.93 コア  GPU  83.9%  VRAM    737 MB  RAM    933 MB  [GPU]
+  描画 part_wireframe_max            4.13 秒  CPU  1.94 コア  GPU  27.7%  VRAM    737 MB  RAM    932 MB  [CPU 多コア]
+  描画 part_shaded_edges_small       2.83 秒  CPU  1.90 コア  GPU  54.8%  VRAM    676 MB  RAM    957 MB  [CPU 多コア]
+  描画 part_shaded_small             1.31 秒  CPU  1.80 コア  GPU  59.8%  VRAM    669 MB  RAM    859 MB  [CPU 多コア]
+  描画 part_hlr_small                4.34 秒  CPU  1.95 コア  GPU  51.9%  VRAM    662 MB  RAM    859 MB  [CPU 多コア]
+  描画 part_wireframe_small          4.14 秒  CPU  1.93 コア  GPU  12.7%  VRAM    657 MB  RAM    849 MB  [CPU 多コア]
+  描画 part RealView                 3.95 秒  CPU  1.96 コア  GPU  92.7%  VRAM    768 MB  RAM    995 MB  [GPU]
+  描画 part 透明                       8.04 秒  CPU  1.98 コア  GPU  95.5%  VRAM    866 MB  RAM   1087 MB  [GPU]
+  部品の画像の書き出し                       0.56 秒  CPU  1.25 コア  GPU   1.6%  VRAM    795 MB  RAM   1163 MB  [CPU 1 コア]
+
+■ アセンブリ
+  組立用の部品を作る                        2.26 秒  CPU  1.21 コア  GPU   0.3%  VRAM    726 MB  RAM    821 MB  [CPU 1 コア]
+  アセンブリを組む                       137.77 秒  CPU  0.97 コア  GPU   0.0%  VRAM    726 MB  RAM   1884 MB  [CPU 1 コア]
+  アセンブリを開く（1 回目）                   8.95 秒  CPU  1.25 コア  GPU   4.4%  VRAM   1126 MB  RAM   2154 MB  [CPU 1 コア]
+  アセンブリを開く（2 回目）                   9.04 秒  CPU  1.25 コア  GPU   4.4%  VRAM   1078 MB  RAM   2211 MB  [CPU 1 コア]
+  アセンブリの再構築                        1.20 秒  CPU  1.52 コア  GPU   0.0%  VRAM   1110 MB  RAM   2102 MB  [CPU 1 コア]
+  アセンブリの質量特性                       0.28 秒  CPU  2.88 コア  GPU   0.0%  VRAM   1110 MB  RAM   2094 MB  [CPU 多コア]
+  干渉チェック                          20.64 秒  CPU  1.00 コア  GPU   0.4%  VRAM   1272 MB  RAM   2368 MB  [CPU 1 コア]
+  アセンブリの保存                         4.07 秒  CPU  1.12 コア  GPU   3.3%  VRAM   1259 MB  RAM   2763 MB  [CPU 1 コア]
+  描画 asm_shaded_edges_max         37.10 秒  CPU  2.00 コア  GPU  83.5%  VRAM   1286 MB  RAM   2437 MB  [GPU]
+  描画 asm_shaded_max               18.37 秒  CPU  1.99 コア  GPU  91.2%  VRAM   1281 MB  RAM   2424 MB  [GPU]
+  描画 asm_hlr_max                  66.55 秒  CPU  1.92 コア  GPU  67.6%  VRAM   1376 MB  RAM   2549 MB  [GPU]
+  描画 asm_wireframe_max            47.78 秒  CPU  1.88 コア  GPU  18.4%  VRAM   1354 MB  RAM   2538 MB  [CPU 多コア]
+  描画 asm_shaded_edges_small       35.15 秒  CPU  1.99 コア  GPU  84.9%  VRAM   1104 MB  RAM   2532 MB  [GPU]
+  描画 asm_shaded_small             18.23 秒  CPU  1.99 コア  GPU  92.4%  VRAM   1097 MB  RAM   2282 MB  [GPU]
+  描画 asm_hlr_small                65.39 秒  CPU  1.91 コア  GPU  68.5%  VRAM   1149 MB  RAM   2341 MB  [GPU]
+  描画 asm_wireframe_small          48.27 秒  CPU  1.88 コア  GPU  17.0%  VRAM   1149 MB  RAM   2341 MB  [CPU 多コア]
+  RealView は使えない（GPU が認定されていない・設定で切ってある）
+  描画 asm 透明                       18.89 秒  CPU  1.99 コア  GPU  92.0%  VRAM   1164 MB  RAM   2522 MB  [GPU]
+  アセンブリの画像の書き出し                    0.95 秒  CPU  2.45 コア  GPU  12.3%  VRAM   1238 MB  RAM   2680 MB  [CPU 多コア]
+  図面（3 面図）を作る                     28.26 秒  CPU  2.36 コア  GPU   0.5%  VRAM   1235 MB  RAM   3451 MB  [CPU 多コア]
+
+■ 使うコアの数を変える（cores）
+  -- 1 コア
+  部品の再構築（1 コア）                    26.72 秒  CPU  0.99 コア  GPU   0.1%  VRAM   1275 MB  RAM   3277 MB  [CPU 1 コア]
+  アセンブリの再構築（1 コア）                  1.44 秒  CPU  0.93 コア  GPU   9.6%  VRAM   1256 MB  RAM   3055 MB  [CPU 1 コア / 他の負荷あり]
+  アセンブリの質量特性（1 コア）                 0.38 秒  CPU  0.79 コア  GPU  31.0%  VRAM   1255 MB  RAM   3036 MB  [CPU 1 コア]
+  干渉チェック（1 コア）                    22.71 秒  CPU  0.99 コア  GPU   1.2%  VRAM   1395 MB  RAM   3234 MB  [CPU 1 コア]
+  描画 部品（1 コア）                      3.63 秒  CPU  0.97 コア  GPU  73.3%  VRAM   1369 MB  RAM   3234 MB  [GPU]
+  描画 アセンブリ（1 コア）                  27.39 秒  CPU  0.98 コア  GPU  83.0%  VRAM   1374 MB  RAM   3234 MB  [GPU]
+  -- 2 コア
+  部品の再構築（2 コア）                    28.87 秒  CPU  1.01 コア  GPU   0.1%  VRAM   1139 MB  RAM   3243 MB  [CPU 1 コア]
+  アセンブリの再構築（2 コア）                  1.34 秒  CPU  0.97 コア  GPU   0.0%  VRAM   1373 MB  RAM   3267 MB  [CPU 1 コア]
+  アセンブリの質量特性（2 コア）                 0.29 秒  CPU  0.95 コア  GPU   0.0%  VRAM   1379 MB  RAM   3267 MB  [CPU 1 コア]
+  干渉チェック（2 コア）                    22.55 秒  CPU  1.01 コア  GPU   1.2%  VRAM   1395 MB  RAM   3290 MB  [CPU 1 コア]
+  描画 部品（2 コア）                      3.54 秒  CPU  1.94 コア  GPU  73.9%  VRAM   1369 MB  RAM   3298 MB  [GPU]
+  描画 アセンブリ（2 コア）                  26.74 秒  CPU  1.98 コア  GPU  82.7%  VRAM   1373 MB  RAM   3290 MB  [GPU]
+  -- 4 コア
+  部品の再構築（4 コア）                    28.61 秒  CPU  1.03 コア  GPU   0.1%  VRAM   1139 MB  RAM   3284 MB  [CPU 1 コア]
+  アセンブリの再構築（4 コア）                  1.35 秒  CPU  1.05 コア  GPU   0.0%  VRAM   1374 MB  RAM   3318 MB  [CPU 1 コア / 他の負荷あり]
+  アセンブリの質量特性（4 コア）                 0.27 秒  CPU  1.65 コア  GPU   0.0%  VRAM   1374 MB  RAM   3318 MB  [CPU 1 コア]
+  干渉チェック（4 コア）                    22.51 秒  CPU  1.01 コア  GPU   1.2%  VRAM   1399 MB  RAM   3337 MB  [CPU 1 コア]
+  描画 部品（4 コア）                      2.95 秒  CPU  1.93 コア  GPU  86.2%  VRAM   1368 MB  RAM   3345 MB  [GPU]
+  描画 アセンブリ（4 コア）                  21.52 秒  CPU  1.96 コア  GPU  82.2%  VRAM   1374 MB  RAM   3339 MB  [GPU]
+  -- 8 コア
+  部品の再構築（8 コア）                    28.01 秒  CPU  1.04 コア  GPU   0.1%  VRAM   1139 MB  RAM   3317 MB  [CPU 1 コア]
+  アセンブリの再構築（8 コア）                  1.33 秒  CPU  1.37 コア  GPU   0.0%  VRAM   1390 MB  RAM   3361 MB  [CPU 1 コア]
+  アセンブリの質量特性（8 コア）                 0.31 秒  CPU  2.69 コア  GPU   0.0%  VRAM   1373 MB  RAM   3361 MB  [CPU 多コア]
+  干渉チェック（8 コア）                    21.75 秒  CPU  0.99 コア  GPU   0.6%  VRAM   1398 MB  RAM   3383 MB  [CPU 1 コア]
+  描画 部品（8 コア）                      2.82 秒  CPU  1.93 コア  GPU  91.4%  VRAM   1368 MB  RAM   3380 MB  [GPU]
+  描画 アセンブリ（8 コア）                  20.09 秒  CPU  1.96 コア  GPU  82.7%  VRAM   1377 MB  RAM   3378 MB  [GPU]
+  -- 10 コア
+  部品の再構築（10 コア）                   28.26 秒  CPU  1.04 コア  GPU   0.1%  VRAM   1164 MB  RAM   3349 MB  [CPU 1 コア]
+  アセンブリの再構築（10 コア）                 1.41 秒  CPU  1.32 コア  GPU   0.0%  VRAM   1400 MB  RAM   3399 MB  [CPU 1 コア / 他の負荷あり]
+  アセンブリの質量特性（10 コア）                0.31 秒  CPU  2.25 コア  GPU   0.0%  VRAM   1400 MB  RAM   3399 MB  [CPU 多コア]
+  干渉チェック（10 コア）                   21.82 秒  CPU  1.01 コア  GPU   1.3%  VRAM   1416 MB  RAM   3419 MB  [CPU 1 コア]
+  描画 部品（10 コア）                     2.81 秒  CPU  1.82 コア  GPU  88.8%  VRAM   1399 MB  RAM   3435 MB  [GPU]
+  描画 アセンブリ（10 コア）                 20.12 秒  CPU  1.95 コア  GPU  83.1%  VRAM   1395 MB  RAM   3426 MB  [GPU]
+  -- 全 20 論理コア
+  部品の再構築（全 20 論理コア）               27.98 秒  CPU  1.04 コア  GPU   0.1%  VRAM   1159 MB  RAM   3384 MB  [CPU 1 コア]
+  アセンブリの再構築（全 20 論理コア）             1.36 秒  CPU  1.27 コア  GPU   0.0%  VRAM   1397 MB  RAM   3441 MB  [CPU 1 コア / 他の負荷あり]
+  アセンブリの質量特性（全 20 論理コア）            0.32 秒  CPU  3.33 コア  GPU   0.0%  VRAM   1395 MB  RAM   3438 MB  [CPU 多コア]
+  干渉チェック（全 20 論理コア）               21.79 秒  CPU  1.00 コア  GPU   1.3%  VRAM   1416 MB  RAM   3460 MB  [CPU 1 コア]
+  描画 部品（全 20 論理コア）                 3.06 秒  CPU  1.93 コア  GPU  83.6%  VRAM   1390 MB  RAM   3463 MB  [GPU]
+  描画 アセンブリ（全 20 論理コア）             20.68 秒  CPU  1.96 コア  GPU  82.3%  VRAM   1399 MB  RAM   3459 MB  [GPU]
+
+■ CPU のクロックを変える（ターボあり・なし．clock）
+  -- ターボあり（1 コアを回して 5076 MHz）
+  部品の再構築（ターボあり）                   28.10 秒  CPU  1.03 コア  GPU   0.1%  VRAM   1160 MB  RAM   3419 MB  [CPU 1 コア]
+  アセンブリの再構築（ターボあり）                 1.37 秒  CPU  1.47 コア  GPU   0.0%  VRAM   1395 MB  RAM   3475 MB  [CPU 1 コア / 他の負荷あり]
+  アセンブリの質量特性（ターボあり）                0.33 秒  CPU  2.85 コア  GPU   0.0%  VRAM   1395 MB  RAM   3475 MB  [CPU 多コア]
+  干渉チェック（ターボあり）                   21.74 秒  CPU  1.00 コア  GPU   0.6%  VRAM   1416 MB  RAM   3501 MB  [CPU 1 コア]
+  描画 部品（ターボあり）                     2.92 秒  CPU  1.84 コア  GPU  85.3%  VRAM   1402 MB  RAM   3511 MB  [GPU]
+  描画 アセンブリ（ターボあり）                 21.11 秒  CPU  1.97 コア  GPU  82.4%  VRAM   1400 MB  RAM   3498 MB  [GPU]
+  -- ターボなし（1 コアを回して 3696 MHz）
+  部品の再構築（ターボなし）                   37.53 秒  CPU  1.04 コア  GPU   0.1%  VRAM   1163 MB  RAM   3453 MB  [CPU 1 コア]
+  アセンブリの再構築（ターボなし）                 1.76 秒  CPU  1.64 コア  GPU   0.0%  VRAM   1395 MB  RAM   3516 MB  [CPU 1 コア / 他の負荷あり]
+  アセンブリの質量特性（ターボなし）                0.39 秒  CPU  3.35 コア  GPU   0.0%  VRAM   1395 MB  RAM   3516 MB  [CPU 多コア]
+  干渉チェック（ターボなし）                   29.57 秒  CPU  0.99 コア  GPU   0.5%  VRAM   1416 MB  RAM   3550 MB  [CPU 1 コア]
+  描画 部品（ターボなし）                     3.26 秒  CPU  1.95 コア  GPU  79.0%  VRAM   1394 MB  RAM   3551 MB  [GPU]
+  描画 アセンブリ（ターボなし）                 20.58 秒  CPU  1.96 コア  GPU  83.4%  VRAM   1391 MB  RAM   3549 MB  [GPU]
+
+■ 手作業（サブアセンブリ 40 個 x 部品 25 個，トップにサブアセンブリ 80 個．部品 2000 個，合致あり）
+  手作業: 大規模アセンブリを組む（合致あり）         439.26 秒  CPU  1.02 コア  GPU   0.1%  VRAM    848 MB  RAM   7620 MB  [CPU 1 コア]
+  手作業: 開く（大規模設計レビュー）              10.92 秒  CPU  1.64 コア  GPU   4.2%  VRAM   1898 MB  RAM   5818 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  手作業: 開く（軽量）                    109.18 秒  CPU  1.13 コア  GPU   1.1%  VRAM   1917 MB  RAM   7461 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 軽量を解除する（全部を解決）             44.24 秒  CPU  0.92 コア  GPU   0.0%  VRAM   1883 MB  RAM   8842 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  手作業: 開く（解決済み）                  112.49 秒  CPU  1.16 コア  GPU   1.0%  VRAM   1899 MB  RAM   8207 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 全再構築（Ctrl+Q）                1.33 秒  CPU  3.60 コア  GPU   0.0%  VRAM   1900 MB  RAM   8205 MB  [CPU 多コア / VRAM ほぼ満杯]
+  手作業: 部品の寸法を変えて再構築                9.03 秒  CPU  1.99 コア  GPU   4.2%  VRAM   1850 MB  RAM   8175 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 合致の距離を変えて再構築                1.52 秒  CPU  3.35 コア  GPU   0.0%  VRAM   1864 MB  RAM   8134 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 合致の競合を作る（10 個）              3.51 秒  CPU  1.42 コア  GPU  26.5%  VRAM   1872 MB  RAM   8171 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 競合のまま全再構築                   1.79 秒  CPU  2.76 コア  GPU   0.0%  VRAM   1872 MB  RAM   8036 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 競合を消して全再構築（解決）              3.61 秒  CPU  2.82 コア  GPU   6.2%  VRAM   1884 MB  RAM   8049 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 構成を作り半分を抑制する                7.53 秒  CPU  2.00 コア  GPU   9.0%  VRAM   1907 MB  RAM   8268 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 構成を切り替える（全部）                4.39 秒  CPU  1.92 コア  GPU  16.4%  VRAM   1882 MB  RAM   8268 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 構成を切り替える（簡略）                4.04 秒  CPU  1.85 コア  GPU  11.3%  VRAM   1857 MB  RAM   8270 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 構成を切り替える（全部に戻す）             4.03 秒  CPU  1.84 コア  GPU  10.7%  VRAM   1849 MB  RAM   8270 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 形を大きく変える（1 部品の穴をなくし厚くする）     2.68 秒  CPU  2.13 コア  GPU   0.0%  VRAM   1848 MB  RAM   8223 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 形を戻す                        2.62 秒  CPU  2.19 コア  GPU   0.0%  VRAM   1848 MB  RAM   8095 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: トップの合致を全部消す                 2.06 秒  CPU  0.72 コア  GPU   7.3%  VRAM   1851 MB  RAM   8099 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: トップを合致し直す                  38.94 秒  CPU  1.32 コア  GPU   4.9%  VRAM   1863 MB  RAM   8119 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 構成部品を差し替える（合致を付け直す）        12.42 秒  CPU  1.46 コア  GPU   0.0%  VRAM   1872 MB  RAM   8127 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 断面表示にする                   365.11 秒  CPU  1.05 コア  GPU   0.4%  VRAM   1872 MB  RAM  18448 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 断面で描画                      58.19 秒  CPU  1.96 コア  GPU  41.0%  VRAM   1837 MB  RAM  18456 MB  [CPU 多コア / VRAM 溢れ]
+  手作業: 断面表示を戻す                    22.21 秒  CPU  1.25 コア  GPU   3.0%  VRAM   1844 MB  RAM  18453 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  描画 big_shaded_edges_max         88.17 秒  CPU  2.00 コア  GPU  44.3%  VRAM   1845 MB  RAM  14884 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  描画 big_shaded_max               40.57 秒  CPU  2.00 コア  GPU  73.1%  VRAM   1845 MB  RAM  13473 MB  [GPU / VRAM ほぼ満杯 / VRAM 溢れ]
+  描画 big_hlr_max                 146.51 秒  CPU  1.81 コア  GPU  51.2%  VRAM   1834 MB  RAM  13772 MB  [CPU 多コア / VRAM 溢れ]
+  描画 big_wireframe_max           122.25 秒  CPU  1.77 コア  GPU  16.4%  VRAM   1807 MB  RAM  13824 MB  [CPU 1 コア / VRAM 溢れ]
+  描画 big_shaded_edges_small       85.92 秒  CPU  2.00 コア  GPU  44.1%  VRAM   1810 MB  RAM  13555 MB  [CPU 多コア / VRAM 溢れ]
+  描画 big_shaded_small             39.53 秒  CPU  2.00 コア  GPU  74.8%  VRAM   1805 MB  RAM  13461 MB  [GPU / VRAM 溢れ]
+  描画 big_hlr_small               142.46 秒  CPU  1.81 コア  GPU  52.6%  VRAM   1807 MB  RAM  13759 MB  [CPU 多コア / VRAM 溢れ]
+  描画 big_wireframe_small         122.34 秒  CPU  1.77 コア  GPU  15.2%  VRAM   1803 MB  RAM  13683 MB  [CPU 1 コア / VRAM 溢れ]
+  RealView は使えない（GPU が認定されていない・設定で切ってある）
+  描画 big 透明                       41.51 秒  CPU  2.00 コア  GPU  71.9%  VRAM   1847 MB  RAM  13738 MB  [GPU / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 質量特性                        1.12 秒  CPU  3.67 コア  GPU   0.0%  VRAM   1882 MB  RAM  13621 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 干渉チェック                      3.23 秒  CPU  1.00 コア  GPU   0.0%  VRAM   1881 MB  RAM  13643 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 全部を保存                      23.76 秒  CPU  1.31 コア  GPU   2.9%  VRAM   1880 MB  RAM  16597 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: STEP に書き出す                727.20 秒  CPU  0.99 コア  GPU   0.0%  VRAM   1867 MB  RAM  19684 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: STEP を読み込む               3318.59 秒  CPU  0.97 コア  GPU   0.0%  VRAM   1883 MB  RAM  20377 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 読み込んだ STEP を保存する           12.08 秒  CPU  1.03 コア  GPU   1.9%  VRAM   1815 MB  RAM  23306 MB  [CPU 1 コア / VRAM 溢れ]
+  手作業: 読み込んだ STEP を組み込む           21.91 秒  CPU  1.28 コア  GPU   0.0%  VRAM    753 MB  RAM  13511 MB  [CPU 1 コア]
+  手作業: 図面（3 面図）を作る                97.10 秒  CPU  2.18 コア  GPU   0.5%  VRAM   1889 MB  RAM  14031 MB  [CPU 多コア / VRAM ほぼ満杯]
+
+■ 使うコアの数を変える（cores_big）
+  -- 1 コア
+  大規模 全再構築（1 コア）                   1.90 秒  CPU  0.95 コア  GPU   0.0%  VRAM   1865 MB  RAM  13872 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  大規模 干渉チェック（1 コア）                 4.10 秒  CPU  0.98 コア  GPU  10.7%  VRAM   1864 MB  RAM  13872 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  描画 大規模（1 コア）                    45.72 秒  CPU  0.99 コア  GPU  45.5%  VRAM   1863 MB  RAM  13872 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  -- 5 コア
+  大規模 全再構築（5 コア）                   1.55 秒  CPU  2.10 コア  GPU   0.0%  VRAM   1866 MB  RAM  13879 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  大規模 干渉チェック（5 コア）                 3.19 秒  CPU  0.96 コア  GPU   0.0%  VRAM   1862 MB  RAM  13879 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  描画 大規模（5 コア）                    44.63 秒  CPU  2.00 コア  GPU  45.2%  VRAM   1862 MB  RAM  13881 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  -- 全 20 論理コア
+  大規模 全再構築（全 20 論理コア）              1.63 秒  CPU  2.45 コア  GPU   0.0%  VRAM   1875 MB  RAM  13889 MB  [CPU 多コア / VRAM ほぼ満杯]
+  大規模 干渉チェック（全 20 論理コア）            3.15 秒  CPU  0.98 コア  GPU   0.0%  VRAM   1874 MB  RAM  13889 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  描画 大規模（全 20 論理コア）               44.81 秒  CPU  2.00 コア  GPU  46.4%  VRAM   1870 MB  RAM  13889 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+
+■ CPU のクロックを変える（ターボあり・なし．clock_big）
+  -- ターボあり（1 コアを回して 5221 MHz）
+  大規模 全再構築（ターボあり）                  1.69 秒  CPU  2.65 コア  GPU   0.0%  VRAM   1882 MB  RAM  13901 MB  [CPU 多コア / VRAM ほぼ満杯]
+  大規模 干渉チェック（ターボあり）                3.17 秒  CPU  0.96 コア  GPU   0.0%  VRAM   1887 MB  RAM  13901 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  描画 大規模（ターボあり）                   44.91 秒  CPU  2.00 コア  GPU  43.9%  VRAM   1883 MB  RAM  13901 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  -- ターボなし（1 コアを回して 3696 MHz）
+  大規模 全再構築（ターボなし）                  2.10 秒  CPU  3.04 コア  GPU   0.0%  VRAM   1890 MB  RAM  13910 MB  [CPU 多コア / VRAM ほぼ満杯]
+  大規模 干渉チェック（ターボなし）                4.15 秒  CPU  0.97 コア  GPU   0.0%  VRAM   1891 MB  RAM  13910 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  描画 大規模（ターボなし）                   44.88 秒  CPU  1.99 コア  GPU  45.6%  VRAM   1895 MB  RAM  13912 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  手作業: 閉じる                        11.28 秒  CPU  1.60 コア  GPU   4.0%  VRAM   1900 MB  RAM  13928 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+
+■ 落ちるまで（攻める順）
+  churn    過去のヒープ破損，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のヒープ破損，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のヒープ破損，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のヒープ破損，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のGDI リーク，過去のヒープ破損
+  windows  過去に画面まわりで落ちた，過去に画面まわりで落ちた，過去に画面まわりで落ちた，VRAM を 94% 使った，描画で GPU を 96% 使った
+  parts    過去にアセンブリの処理で落ちた，SOLIDWORKS がメモリを 48% 使った
+  step     ほかの攻め方の後に
+  overlap  過去に並列計算（VCOMP140）で落ちた
+  chain    ほかの攻め方の後に
+
+■ 攻める: churn
+  長い作業 10 部品                      38.90 秒  CPU  1.48 コア  GPU   0.8%  VRAM    949 MB  RAM  11572 MB  [CPU 1 コア]
+  長い作業 20 部品                      31.16 秒  CPU  1.45 コア  GPU   0.9%  VRAM    944 MB  RAM   9323 MB  [CPU 1 コア]
+  長い作業 30 部品                      31.10 秒  CPU  1.44 コア  GPU   0.9%  VRAM    945 MB  RAM   9328 MB  [CPU 1 コア]
+  長い作業 40 部品                      30.96 秒  CPU  1.44 コア  GPU   0.9%  VRAM    941 MB  RAM   9324 MB  [CPU 1 コア]
+  長い作業 50 部品                      31.35 秒  CPU  1.45 コア  GPU   0.9%  VRAM    947 MB  RAM   9338 MB  [CPU 1 コア]
+  長い作業 60 部品                      31.07 秒  CPU  1.45 コア  GPU   0.9%  VRAM    941 MB  RAM   9349 MB  [CPU 1 コア]
+  長い作業 70 部品                      31.29 秒  CPU  1.45 コア  GPU   0.9%  VRAM    941 MB  RAM   9343 MB  [CPU 1 コア]
+  長い作業 80 部品                      31.61 秒  CPU  1.44 コア  GPU   0.9%  VRAM    945 MB  RAM   9346 MB  [CPU 1 コア]
+  長い作業 90 部品                      30.67 秒  CPU  1.44 コア  GPU   0.9%  VRAM    941 MB  RAM   9351 MB  [CPU 1 コア]
+  長い作業 100 部品                     31.17 秒  CPU  1.45 コア  GPU   0.9%  VRAM    934 MB  RAM   9360 MB  [CPU 1 コア]
+  長い作業 110 部品                     31.01 秒  CPU  1.45 コア  GPU   1.0%  VRAM    941 MB  RAM   9358 MB  [CPU 1 コア]
+  長い作業 120 部品                     30.65 秒  CPU  1.46 コア  GPU   0.9%  VRAM    945 MB  RAM   9361 MB  [CPU 1 コア]
+  長い作業 130 部品                     30.74 秒  CPU  1.45 コア  GPU   0.9%  VRAM    941 MB  RAM   9368 MB  [CPU 1 コア]
+  長い作業 140 部品                     30.66 秒  CPU  1.46 コア  GPU   0.9%  VRAM    945 MB  RAM   9375 MB  [CPU 1 コア]
+  長い作業 150 部品                     31.27 秒  CPU  1.45 コア  GPU   0.9%  VRAM    941 MB  RAM   9369 MB  [CPU 1 コア]
+  長い作業 160 部品                     31.41 秒  CPU  1.44 コア  GPU   0.9%  VRAM    940 MB  RAM   9385 MB  [CPU 1 コア]
+  長い作業 170 部品                     31.16 秒  CPU  1.44 コア  GPU   0.9%  VRAM    941 MB  RAM   9388 MB  [CPU 1 コア]
+  長い作業 180 部品                     31.60 秒  CPU  1.45 コア  GPU   0.9%  VRAM    941 MB  RAM   9395 MB  [CPU 1 コア]
+  長い作業 190 部品                     31.27 秒  CPU  1.44 コア  GPU   0.9%  VRAM    941 MB  RAM   9398 MB  [CPU 1 コア]
+  長い作業 200 部品                     31.56 秒  CPU  1.44 コア  GPU   0.9%  VRAM    940 MB  RAM   9403 MB  [CPU 1 コア]
+  長い作業 210 部品                     31.59 秒  CPU  1.45 コア  GPU   0.9%  VRAM    946 MB  RAM   9403 MB  [CPU 1 コア]
+  長い作業 220 部品                     31.49 秒  CPU  1.44 コア  GPU   0.9%  VRAM    932 MB  RAM   9430 MB  [CPU 1 コア]
+  長い作業 230 部品                     31.39 秒  CPU  1.44 コア  GPU   0.9%  VRAM    935 MB  RAM   9423 MB  [CPU 1 コア]
+  長い作業 240 部品                     31.47 秒  CPU  1.44 コア  GPU   0.9%  VRAM    935 MB  RAM   9437 MB  [CPU 1 コア]
+  長い作業 250 部品                     31.99 秒  CPU  1.43 コア  GPU   0.9%  VRAM    941 MB  RAM   9436 MB  [CPU 1 コア]
+  長い作業 260 部品                     32.10 秒  CPU  1.45 コア  GPU   0.9%  VRAM    941 MB  RAM   9444 MB  [CPU 1 コア]
+  長い作業 270 部品                     32.19 秒  CPU  1.45 コア  GPU   0.9%  VRAM    935 MB  RAM   9453 MB  [CPU 1 コア]
+  長い作業 280 部品                     32.21 秒  CPU  1.45 コア  GPU   0.8%  VRAM    941 MB  RAM   9462 MB  [CPU 1 コア]
+  長い作業 290 部品                     32.28 秒  CPU  1.44 コア  GPU   0.8%  VRAM    928 MB  RAM   9465 MB  [CPU 1 コア]
+  長い作業 300 部品                     32.38 秒  CPU  1.44 コア  GPU   0.8%  VRAM    941 MB  RAM   9469 MB  [CPU 1 コア]
+  長い作業 310 部品                     32.92 秒  CPU  1.43 コア  GPU   0.8%  VRAM    940 MB  RAM   9465 MB  [CPU 1 コア]
+  長い作業 320 部品                     32.83 秒  CPU  1.43 コア  GPU   0.8%  VRAM    935 MB  RAM   9477 MB  [CPU 1 コア]
+  長い作業 330 部品                     32.93 秒  CPU  1.42 コア  GPU   0.8%  VRAM    944 MB  RAM   9479 MB  [CPU 1 コア]
+  長い作業 340 部品                     33.31 秒  CPU  1.43 コア  GPU   0.8%  VRAM    941 MB  RAM   9487 MB  [CPU 1 コア]
+  長い作業 350 部品                     33.28 秒  CPU  1.43 コア  GPU   0.8%  VRAM    921 MB  RAM   9499 MB  [CPU 1 コア]
+  長い作業 360 部品                     33.62 秒  CPU  1.43 コア  GPU   0.8%  VRAM    945 MB  RAM   9507 MB  [CPU 1 コア]
+  長い作業 370 部品                     33.47 秒  CPU  1.43 コア  GPU   0.8%  VRAM    935 MB  RAM   9486 MB  [CPU 1 コア]
+  長い作業 380 部品                     33.85 秒  CPU  1.43 コア  GPU   0.8%  VRAM    941 MB  RAM   9521 MB  [CPU 1 コア]
+  長い作業 390 部品                     34.12 秒  CPU  1.41 コア  GPU   0.8%  VRAM    941 MB  RAM   9532 MB  [CPU 1 コア]
+  長い作業 400 部品                     34.00 秒  CPU  1.42 コア  GPU   0.8%  VRAM    941 MB  RAM   9541 MB  [CPU 1 コア]
+  長い作業 410 部品                     34.07 秒  CPU  1.42 コア  GPU   0.8%  VRAM    928 MB  RAM   9539 MB  [CPU 1 コア]
+  長い作業 420 部品                     34.23 秒  CPU  1.43 コア  GPU   0.8%  VRAM    941 MB  RAM   9543 MB  [CPU 1 コア]
+  長い作業 430 部品                     34.05 秒  CPU  1.43 コア  GPU   0.8%  VRAM    928 MB  RAM   9552 MB  [CPU 1 コア]
+  長い作業 440 部品                     34.38 秒  CPU  1.42 コア  GPU   0.8%  VRAM    941 MB  RAM   9560 MB  [CPU 1 コア]
+  長い作業 450 部品                     34.04 秒  CPU  1.41 コア  GPU   0.8%  VRAM    941 MB  RAM   9547 MB  [CPU 1 コア]
+  長い作業 460 部品                     33.73 秒  CPU  1.42 コア  GPU   0.8%  VRAM    941 MB  RAM   9561 MB  [CPU 1 コア]
+  長い作業 470 部品                     33.92 秒  CPU  1.42 コア  GPU   0.8%  VRAM    939 MB  RAM   9584 MB  [CPU 1 コア]
+  長い作業 480 部品                     34.29 秒  CPU  1.42 コア  GPU   0.8%  VRAM    941 MB  RAM   9586 MB  [CPU 1 コア]
+  長い作業 490 部品                     33.82 秒  CPU  1.42 コア  GPU   0.8%  VRAM    941 MB  RAM   9592 MB  [CPU 1 コア]
+  長い作業 500 部品                     33.91 秒  CPU  1.41 コア  GPU   0.8%  VRAM    941 MB  RAM   9581 MB  [CPU 1 コア]
+  長い作業 510 部品                     34.21 秒  CPU  1.42 コア  GPU   0.8%  VRAM    928 MB  RAM   9602 MB  [CPU 1 コア]
+  長い作業 520 部品                     34.15 秒  CPU  1.42 コア  GPU   0.8%  VRAM    941 MB  RAM   9601 MB  [CPU 1 コア]
+  長い作業 530 部品                     34.04 秒  CPU  1.41 コア  GPU   0.8%  VRAM    941 MB  RAM   9613 MB  [CPU 1 コア]
+  長い作業 540 部品                     34.19 秒  CPU  1.42 コア  GPU   0.8%  VRAM    928 MB  RAM   9631 MB  [CPU 1 コア]
+  長い作業 550 部品                     34.42 秒  CPU  1.41 コア  GPU   0.8%  VRAM    941 MB  RAM   9641 MB  [CPU 1 コア]
+  長い作業 560 部品                     35.94 秒  CPU  1.41 コア  GPU   0.7%  VRAM    921 MB  RAM   9625 MB  [CPU 1 コア]
+  長い作業 570 部品                     34.25 秒  CPU  1.41 コア  GPU   0.8%  VRAM    941 MB  RAM   9655 MB  [CPU 1 コア]
+  長い作業 580 部品                     34.40 秒  CPU  1.42 コア  GPU   0.8%  VRAM    948 MB  RAM   9656 MB  [CPU 1 コア]
+  長い作業 590 部品                     34.17 秒  CPU  1.41 コア  GPU   0.8%  VRAM    947 MB  RAM   9663 MB  [CPU 1 コア]
+  長い作業 600 部品                     34.41 秒  CPU  1.42 コア  GPU   0.8%  VRAM    935 MB  RAM   9658 MB  [CPU 1 コア]
+  長い作業 610 部品                     34.67 秒  CPU  1.41 コア  GPU   0.8%  VRAM    952 MB  RAM   9686 MB  [CPU 1 コア]
+  長い作業 620 部品                     34.32 秒  CPU  1.43 コア  GPU   0.8%  VRAM    940 MB  RAM   9685 MB  [CPU 1 コア]
+  長い作業 630 部品                     34.27 秒  CPU  1.41 コア  GPU   0.8%  VRAM    952 MB  RAM   9701 MB  [CPU 1 コア]
+  長い作業 640 部品                     34.31 秒  CPU  1.41 コア  GPU   0.8%  VRAM    946 MB  RAM   9716 MB  [CPU 1 コア]
+  長い作業 650 部品                     34.44 秒  CPU  1.41 コア  GPU   0.8%  VRAM    948 MB  RAM   9710 MB  [CPU 1 コア]
+  長い作業 660 部品                     34.65 秒  CPU  1.43 コア  GPU   0.8%  VRAM    948 MB  RAM   9712 MB  [CPU 1 コア]
+  長い作業 670 部品                     34.70 秒  CPU  1.41 コア  GPU   0.8%  VRAM    948 MB  RAM   9723 MB  [CPU 1 コア]
+  長い作業 680 部品                     34.80 秒  CPU  1.41 コア  GPU   0.8%  VRAM    952 MB  RAM   9729 MB  [CPU 1 コア]
+  長い作業 690 部品                     34.64 秒  CPU  1.41 コア  GPU   0.8%  VRAM    951 MB  RAM   9731 MB  [CPU 1 コア]
+  長い作業 700 部品                     34.91 秒  CPU  1.41 コア  GPU   0.8%  VRAM    948 MB  RAM   9735 MB  [CPU 1 コア]
+  長い作業 710 部品                     34.72 秒  CPU  1.41 コア  GPU   0.8%  VRAM    958 MB  RAM   9735 MB  [CPU 1 コア]
+  長い作業 720 部品                     35.16 秒  CPU  1.40 コア  GPU   0.7%  VRAM    942 MB  RAM   9734 MB  [CPU 1 コア]
+  長い作業 730 部品                     34.96 秒  CPU  1.41 コア  GPU   0.8%  VRAM    949 MB  RAM   9731 MB  [CPU 1 コア]
+  長い作業 740 部品                     35.20 秒  CPU  1.41 コア  GPU   0.7%  VRAM    934 MB  RAM   9724 MB  [CPU 1 コア]
+  長い作業 750 部品                     35.56 秒  CPU  1.41 コア  GPU   0.8%  VRAM    949 MB  RAM   9732 MB  [CPU 1 コア]
+  長い作業 760 部品                     35.70 秒  CPU  1.41 コア  GPU   0.8%  VRAM    948 MB  RAM   9737 MB  [CPU 1 コア]
+  長い作業 770 部品                     36.03 秒  CPU  1.41 コア  GPU   0.8%  VRAM    952 MB  RAM   9767 MB  [CPU 1 コア]
+  長い作業 780 部品                     35.70 秒  CPU  1.41 コア  GPU   0.7%  VRAM    942 MB  RAM   9793 MB  [CPU 1 コア]
+  長い作業 790 部品                     35.79 秒  CPU  1.40 コア  GPU   0.7%  VRAM    935 MB  RAM   9787 MB  [CPU 1 コア]
+  長い作業 800 部品                     35.94 秒  CPU  1.41 コア  GPU   0.8%  VRAM    953 MB  RAM   9789 MB  [CPU 1 コア]
+  長い作業 810 部品                     36.20 秒  CPU  1.42 コア  GPU   0.8%  VRAM    952 MB  RAM   9802 MB  [CPU 1 コア]
+  長い作業 820 部品                     36.03 秒  CPU  1.40 コア  GPU   0.8%  VRAM    949 MB  RAM   9794 MB  [CPU 1 コア]
+  長い作業 830 部品                     36.11 秒  CPU  1.41 コア  GPU   0.7%  VRAM    949 MB  RAM   9800 MB  [CPU 1 コア]
+  長い作業 840 部品                     35.92 秒  CPU  1.41 コア  GPU   0.7%  VRAM    934 MB  RAM   9802 MB  [CPU 1 コア]
+  長い作業 850 部品                     36.06 秒  CPU  1.40 コア  GPU   0.7%  VRAM    942 MB  RAM   9823 MB  [CPU 1 コア]
+  長い作業 860 部品                     36.58 秒  CPU  1.40 コア  GPU   0.8%  VRAM    948 MB  RAM   9828 MB  [CPU 1 コア]
+  長い作業 870 部品                     36.44 秒  CPU  1.38 コア  GPU   0.7%  VRAM    948 MB  RAM   9839 MB  [CPU 1 コア]
+  長い作業 880 部品                     36.54 秒  CPU  1.40 コア  GPU   0.7%  VRAM    948 MB  RAM   9837 MB  [CPU 1 コア]
+  長い作業 890 部品                     36.80 秒  CPU  1.39 コア  GPU   0.7%  VRAM    952 MB  RAM   9852 MB  [CPU 1 コア]
+  長い作業 900 部品                     36.96 秒  CPU  1.40 コア  GPU   0.7%  VRAM    935 MB  RAM   9848 MB  [CPU 1 コア]
+  長い作業 910 部品                     37.09 秒  CPU  1.39 コア  GPU   0.7%  VRAM    937 MB  RAM   9866 MB  [CPU 1 コア]
+  長い作業 920 部品                     37.07 秒  CPU  1.40 コア  GPU   0.7%  VRAM    939 MB  RAM   9879 MB  [CPU 1 コア]
+  長い作業 930 部品                     36.95 秒  CPU  1.40 コア  GPU   0.7%  VRAM    949 MB  RAM   9872 MB  [CPU 1 コア]
+  長い作業 940 部品                     37.13 秒  CPU  1.40 コア  GPU   0.7%  VRAM    912 MB  RAM   9839 MB  [CPU 1 コア]
+  長い作業 950 部品                     37.27 秒  CPU  1.39 コア  GPU   0.7%  VRAM    936 MB  RAM   9882 MB  [CPU 1 コア]
+  長い作業 960 部品                     37.31 秒  CPU  1.40 コア  GPU   0.7%  VRAM    935 MB  RAM   9879 MB  [CPU 1 コア]
+  長い作業 970 部品                     37.43 秒  CPU  1.38 コア  GPU   0.7%  VRAM    936 MB  RAM   9881 MB  [CPU 1 コア]
+  長い作業 980 部品                     37.32 秒  CPU  1.40 コア  GPU   0.7%  VRAM    949 MB  RAM   9894 MB  [CPU 1 コア]
+  長い作業 990 部品                     37.42 秒  CPU  1.39 コア  GPU   0.7%  VRAM    929 MB  RAM   9884 MB  [CPU 1 コア]
+  長い作業 1000 部品                    37.44 秒  CPU  1.40 コア  GPU   0.7%  VRAM    948 MB  RAM   9911 MB  [CPU 1 コア]
+  長い作業 1010 部品                    37.68 秒  CPU  1.41 コア  GPU   0.7%  VRAM    939 MB  RAM   9900 MB  [CPU 1 コア]
+  長い作業 1020 部品                    37.54 秒  CPU  1.39 コア  GPU   0.7%  VRAM    937 MB  RAM   9905 MB  [CPU 1 コア]
+  長い作業 1030 部品                    37.63 秒  CPU  1.40 コア  GPU   0.7%  VRAM    944 MB  RAM   9908 MB  [CPU 1 コア]
+  長い作業 1040 部品                    37.69 秒  CPU  1.39 コア  GPU   0.7%  VRAM    936 MB  RAM   9922 MB  [CPU 1 コア]
+  長い作業 1050 部品                    38.02 秒  CPU  1.39 コア  GPU   0.7%  VRAM    936 MB  RAM   9927 MB  [CPU 1 コア]
+  長い作業 1060 部品                    37.92 秒  CPU  1.38 コア  GPU   0.7%  VRAM    946 MB  RAM   9927 MB  [CPU 1 コア]
+  長い作業 1070 部品                    37.51 秒  CPU  1.40 コア  GPU   0.7%  VRAM    951 MB  RAM   9932 MB  [CPU 1 コア]
+  長い作業 1080 部品                    37.70 秒  CPU  1.39 コア  GPU   0.7%  VRAM    938 MB  RAM   9935 MB  [CPU 1 コア]
+  長い作業 1090 部品                    38.01 秒  CPU  1.38 コア  GPU   0.7%  VRAM    950 MB  RAM   9955 MB  [CPU 1 コア]
+  長い作業 1100 部品                    37.96 秒  CPU  1.39 コア  GPU   0.7%  VRAM    950 MB  RAM   9963 MB  [CPU 1 コア]
+  長い作業 1110 部品                    38.07 秒  CPU  1.38 コア  GPU   0.7%  VRAM    938 MB  RAM   9960 MB  [CPU 1 コア]
+  長い作業 1120 部品                    37.79 秒  CPU  1.39 コア  GPU   0.7%  VRAM    916 MB  RAM   9939 MB  [CPU 1 コア]
+  長い作業 1130 部品                    38.30 秒  CPU  1.39 コア  GPU   0.7%  VRAM    912 MB  RAM   9959 MB  [CPU 1 コア]
+  長い作業 1140 部品                    38.27 秒  CPU  1.39 コア  GPU   0.7%  VRAM    950 MB  RAM   9984 MB  [CPU 1 コア]
+  長い作業 1150 部品                    38.23 秒  CPU  1.38 コア  GPU   0.7%  VRAM    951 MB  RAM   9978 MB  [CPU 1 コア]
+  長い作業 1160 部品                    38.06 秒  CPU  1.40 コア  GPU   0.7%  VRAM    950 MB  RAM  10005 MB  [CPU 1 コア]
+  長い作業 1170 部品                    38.18 秒  CPU  1.39 コア  GPU   0.7%  VRAM    951 MB  RAM   9997 MB  [CPU 1 コア]
+  長い作業 1180 部品                    38.49 秒  CPU  1.39 コア  GPU   0.7%  VRAM    951 MB  RAM  10004 MB  [CPU 1 コア]
+  長い作業 1190 部品                    38.25 秒  CPU  1.40 コア  GPU   0.7%  VRAM    943 MB  RAM  10006 MB  [CPU 1 コア]
+  長い作業 1200 部品                    38.67 秒  CPU  1.39 コア  GPU   0.7%  VRAM    951 MB  RAM  10013 MB  [CPU 1 コア]
+  長い作業 1210 部品                    38.26 秒  CPU  1.39 コア  GPU   0.7%  VRAM    937 MB  RAM  10009 MB  [CPU 1 コア]
+  長い作業 1220 部品                    38.43 秒  CPU  1.39 コア  GPU   0.7%  VRAM    950 MB  RAM  10026 MB  [CPU 1 コア]
+  長い作業 1230 部品                    38.78 秒  CPU  1.38 コア  GPU   0.7%  VRAM    951 MB  RAM  10047 MB  [CPU 1 コア]
+  長い作業 1240 部品                    38.36 秒  CPU  1.39 コア  GPU   0.7%  VRAM    951 MB  RAM  10046 MB  [CPU 1 コア]
+  長い作業 1250 部品                    38.74 秒  CPU  1.38 コア  GPU   0.7%  VRAM    943 MB  RAM  10077 MB  [CPU 1 コア]
+  長い作業 1260 部品                    38.49 秒  CPU  1.39 コア  GPU   0.7%  VRAM    937 MB  RAM  10073 MB  [CPU 1 コア]
+  長い作業 1270 部品                    38.91 秒  CPU  1.39 コア  GPU   0.7%  VRAM    950 MB  RAM  10082 MB  [CPU 1 コア]
+  長い作業 1280 部品                    39.09 秒  CPU  1.38 コア  GPU   0.7%  VRAM    936 MB  RAM  10099 MB  [CPU 1 コア]
+  長い作業 1290 部品                    38.93 秒  CPU  1.39 コア  GPU   0.7%  VRAM    917 MB  RAM  10077 MB  [CPU 1 コア]
+  長い作業 1300 部品                    39.68 秒  CPU  1.38 コア  GPU   0.7%  VRAM    950 MB  RAM  10128 MB  [CPU 1 コア]
+  長い作業 1310 部品                    39.44 秒  CPU  1.38 コア  GPU   0.7%  VRAM    937 MB  RAM  10132 MB  [CPU 1 コア]
+  長い作業 1320 部品                    39.35 秒  CPU  1.39 コア  GPU   0.7%  VRAM    947 MB  RAM  10146 MB  [CPU 1 コア]
+  長い作業 1330 部品                    39.45 秒  CPU  1.39 コア  GPU   0.7%  VRAM    941 MB  RAM  10143 MB  [CPU 1 コア]
+  長い作業 1340 部品                    39.65 秒  CPU  1.38 コア  GPU   0.7%  VRAM    936 MB  RAM  10146 MB  [CPU 1 コア]
+  長い作業 1350 部品                    39.68 秒  CPU  1.38 コア  GPU   0.7%  VRAM    944 MB  RAM  10162 MB  [CPU 1 コア]
+  長い作業 1360 部品                    39.87 秒  CPU  1.38 コア  GPU   0.7%  VRAM    936 MB  RAM  10152 MB  [CPU 1 コア]
+  長い作業 1370 部品                    39.80 秒  CPU  1.38 コア  GPU   0.7%  VRAM    951 MB  RAM  10170 MB  [CPU 1 コア]
+  長い作業 1380 部品                    40.01 秒  CPU  1.37 コア  GPU   0.7%  VRAM    941 MB  RAM  10183 MB  [CPU 1 コア]
+  長い作業 1390 部品                    39.94 秒  CPU  1.38 コア  GPU   0.6%  VRAM    912 MB  RAM  10173 MB  [CPU 1 コア]
+  長い作業 1400 部品                    40.52 秒  CPU  1.38 コア  GPU   0.6%  VRAM    950 MB  RAM  10214 MB  [CPU 1 コア]
+  長い作業 1410 部品                    40.13 秒  CPU  1.39 コア  GPU   0.7%  VRAM    937 MB  RAM  10244 MB  [CPU 1 コア]
+  長い作業 1420 部品                    40.07 秒  CPU  1.37 コア  GPU   0.6%  VRAM    917 MB  RAM  10218 MB  [CPU 1 コア]
+  長い作業 1430 部品                    40.54 秒  CPU  1.37 コア  GPU   0.6%  VRAM    930 MB  RAM  10258 MB  [CPU 1 コア]
+  長い作業 1440 部品                    40.40 秒  CPU  1.37 コア  GPU   0.7%  VRAM    941 MB  RAM  10270 MB  [CPU 1 コア]
+  長い作業 1450 部品                    40.62 秒  CPU  1.37 コア  GPU   0.6%  VRAM    930 MB  RAM  10260 MB  [CPU 1 コア]
+  長い作業 1460 部品                    40.78 秒  CPU  1.38 コア  GPU   0.6%  VRAM    936 MB  RAM  10264 MB  [CPU 1 コア]
+  長い作業 1470 部品                    40.87 秒  CPU  1.38 コア  GPU   0.6%  VRAM    950 MB  RAM  10285 MB  [CPU 1 コア]
+  長い作業 1480 部品                    40.67 秒  CPU  1.38 コア  GPU   0.6%  VRAM    943 MB  RAM  10300 MB  [CPU 1 コア]
+  長い作業 1490 部品                    40.68 秒  CPU  1.37 コア  GPU   0.6%  VRAM    950 MB  RAM  10305 MB  [CPU 1 コア]
+  長い作業 1500 部品                    40.94 秒  CPU  1.37 コア  GPU   0.6%  VRAM    916 MB  RAM  10284 MB  [CPU 1 コア]
+  長い作業 1510 部品                    41.19 秒  CPU  1.37 コア  GPU   0.6%  VRAM    923 MB  RAM  10314 MB  [CPU 1 コア]
+  長い作業 1520 部品                    41.35 秒  CPU  1.38 コア  GPU   0.6%  VRAM    951 MB  RAM  10317 MB  [CPU 1 コア]
+  長い作業 1530 部品                    40.87 秒  CPU  1.37 コア  GPU   0.6%  VRAM    918 MB  RAM  10329 MB  [CPU 1 コア]
+  長い作業 1540 部品                    41.04 秒  CPU  1.37 コア  GPU   0.6%  VRAM    914 MB  RAM  10334 MB  [CPU 1 コア]
+  長い作業 1550 部品                    41.39 秒  CPU  1.37 コア  GPU   0.6%  VRAM    915 MB  RAM  10328 MB  [CPU 1 コア]
+  長い作業 1560 部品                    41.32 秒  CPU  1.36 コア  GPU   0.6%  VRAM    919 MB  RAM  10339 MB  [CPU 1 コア]
+  長い作業 1570 部品                    41.76 秒  CPU  1.37 コア  GPU   0.6%  VRAM    919 MB  RAM  10362 MB  [CPU 1 コア]
+  長い作業 1580 部品                    41.44 秒  CPU  1.38 コア  GPU   0.6%  VRAM    919 MB  RAM  10378 MB  [CPU 1 コア]
+  長い作業 1590 部品                    41.92 秒  CPU  1.37 コア  GPU   0.6%  VRAM    931 MB  RAM  10403 MB  [CPU 1 コア]
+  長い作業 1600 部品                    41.84 秒  CPU  1.36 コア  GPU   0.6%  VRAM    918 MB  RAM  10394 MB  [CPU 1 コア]
+  長い作業 1610 部品                    42.06 秒  CPU  1.38 コア  GPU   0.6%  VRAM    936 MB  RAM  10433 MB  [CPU 1 コア]
+  長い作業 1620 部品                    42.28 秒  CPU  1.36 コア  GPU   0.6%  VRAM    917 MB  RAM  10423 MB  [CPU 1 コア]
+  長い作業 1630 部品                    42.09 秒  CPU  1.36 コア  GPU   0.6%  VRAM    952 MB  RAM  10450 MB  [CPU 1 コア]
+  長い作業 1640 部品                    42.31 秒  CPU  1.38 コア  GPU   0.6%  VRAM    952 MB  RAM  10458 MB  [CPU 1 コア]
+  長い作業 1650 部品                    42.48 秒  CPU  1.36 コア  GPU   0.6%  VRAM    918 MB  RAM  10477 MB  [CPU 1 コア]
+  長い作業 1660 部品                    42.42 秒  CPU  1.37 コア  GPU   0.6%  VRAM    919 MB  RAM  10462 MB  [CPU 1 コア]
+  長い作業 1670 部品                    42.34 秒  CPU  1.36 コア  GPU   0.6%  VRAM    919 MB  RAM  10474 MB  [CPU 1 コア]
+  長い作業 1680 部品                    42.37 秒  CPU  1.36 コア  GPU   0.6%  VRAM    914 MB  RAM  10490 MB  [CPU 1 コア]
+  長い作業 1690 部品                    42.38 秒  CPU  1.36 コア  GPU   0.6%  VRAM    918 MB  RAM  10504 MB  [CPU 1 コア]
+  長い作業 1700 部品                    42.46 秒  CPU  1.36 コア  GPU   0.6%  VRAM    915 MB  RAM  10491 MB  [CPU 1 コア]
+  長い作業 1710 部品                    42.51 秒  CPU  1.36 コア  GPU   0.6%  VRAM    919 MB  RAM  10493 MB  [CPU 1 コア]
+  長い作業 1720 部品                    42.42 秒  CPU  1.37 コア  GPU   0.6%  VRAM    914 MB  RAM  10513 MB  [CPU 1 コア]
+  長い作業 1730 部品                    42.62 秒  CPU  1.35 コア  GPU   0.6%  VRAM    914 MB  RAM  10555 MB  [CPU 1 コア]
+  長い作業 1740 部品                    42.78 秒  CPU  1.35 コア  GPU   0.6%  VRAM    918 MB  RAM  10563 MB  [CPU 1 コア]
+  長い作業 1750 部品                    42.50 秒  CPU  1.35 コア  GPU   0.6%  VRAM    918 MB  RAM  10553 MB  [CPU 1 コア]
+  長い作業 1760 部品                    42.72 秒  CPU  1.36 コア  GPU   0.6%  VRAM    918 MB  RAM  10571 MB  [CPU 1 コア]
+  長い作業 1770 部品                    42.61 秒  CPU  1.36 コア  GPU   0.6%  VRAM    942 MB  RAM  10589 MB  [CPU 1 コア]
+  長い作業 1780 部品                    43.10 秒  CPU  1.36 コア  GPU   0.6%  VRAM    918 MB  RAM  10578 MB  [CPU 1 コア]
+  長い作業 1790 部品                    42.88 秒  CPU  1.36 コア  GPU   0.6%  VRAM    913 MB  RAM  10583 MB  [CPU 1 コア]
+  長い作業 1800 部品                    42.88 秒  CPU  1.35 コア  GPU   0.6%  VRAM    917 MB  RAM  10583 MB  [CPU 1 コア]
+  長い作業 1810 部品                    43.16 秒  CPU  1.36 コア  GPU   0.6%  VRAM    918 MB  RAM  10607 MB  [CPU 1 コア]
+  長い作業 1820 部品                    43.12 秒  CPU  1.36 コア  GPU   0.6%  VRAM    956 MB  RAM  10639 MB  [CPU 1 コア]
+  長い作業 1830 部品                    43.64 秒  CPU  1.36 コア  GPU   0.6%  VRAM    919 MB  RAM  10615 MB  [CPU 1 コア]
+  長い作業 1840 部品                    43.48 秒  CPU  1.36 コア  GPU   0.6%  VRAM    919 MB  RAM  10619 MB  [CPU 1 コア]
+  長い作業 1850 部品                    43.19 秒  CPU  1.36 コア  GPU   0.6%  VRAM    919 MB  RAM  10637 MB  [CPU 1 コア]
+  長い作業 1860 部品                    43.42 秒  CPU  1.35 コア  GPU   0.6%  VRAM    914 MB  RAM  10645 MB  [CPU 1 コア]
+  長い作業 1870 部品                    43.33 秒  CPU  1.36 コア  GPU   0.6%  VRAM    918 MB  RAM  10652 MB  [CPU 1 コア]
+  長い作業 1880 部品                    43.70 秒  CPU  1.34 コア  GPU   0.6%  VRAM    918 MB  RAM  10667 MB  [CPU 1 コア]
+  長い作業 1890 部品                    43.76 秒  CPU  1.35 コア  GPU   0.6%  VRAM    943 MB  RAM  10711 MB  [CPU 1 コア]
+  長い作業 1900 部品                    44.17 秒  CPU  1.35 コア  GPU   0.6%  VRAM    914 MB  RAM  10704 MB  [CPU 1 コア]
+  長い作業 1910 部品                    43.95 秒  CPU  1.36 コア  GPU   0.6%  VRAM    919 MB  RAM  10714 MB  [CPU 1 コア]
+  長い作業 1920 部品                    44.06 秒  CPU  1.35 コア  GPU   0.6%  VRAM    919 MB  RAM  10711 MB  [CPU 1 コア]
+  長い作業 1930 部品                    44.17 秒  CPU  1.37 コア  GPU   0.6%  VRAM    952 MB  RAM  10754 MB  [CPU 1 コア]
+  長い作業 1940 部品                    45.03 秒  CPU  1.34 コア  GPU   0.6%  VRAM    917 MB  RAM  10742 MB  [CPU 1 コア]
+  長い作業 1950 部品                    44.28 秒  CPU  1.36 コア  GPU   0.6%  VRAM    913 MB  RAM  10761 MB  [CPU 1 コア]
+  長い作業 1960 部品                    44.52 秒  CPU  1.34 コア  GPU   0.6%  VRAM    917 MB  RAM  10765 MB  [CPU 1 コア]
+  長い作業 1970 部品                    44.38 秒  CPU  1.35 コア  GPU   0.6%  VRAM    913 MB  RAM  10772 MB  [CPU 1 コア]
+  長い作業 1980 部品                    44.42 秒  CPU  1.36 コア  GPU   0.6%  VRAM    936 MB  RAM  10813 MB  [CPU 1 コア]
+  長い作業 1990 部品                    44.31 秒  CPU  1.35 コア  GPU   0.6%  VRAM    916 MB  RAM  10778 MB  [CPU 1 コア]
+  長い作業 2000 部品                    44.71 秒  CPU  1.35 コア  GPU   0.6%  VRAM    917 MB  RAM  10793 MB  [CPU 1 コア]
+  長い作業 2010 部品                    44.47 秒  CPU  1.35 コア  GPU   0.6%  VRAM    917 MB  RAM  10826 MB  [CPU 1 コア]
+  長い作業 2020 部品                    44.80 秒  CPU  1.35 コア  GPU   0.6%  VRAM    937 MB  RAM  10828 MB  [CPU 1 コア]
+  長い作業 2030 部品                    44.78 秒  CPU  1.35 コア  GPU   0.6%  VRAM    913 MB  RAM  10830 MB  [CPU 1 コア]
+  長い作業 2040 部品                    44.87 秒  CPU  1.35 コア  GPU   0.6%  VRAM    913 MB  RAM  10832 MB  [CPU 1 コア]
+  長い作業 2050 部品                    44.99 秒  CPU  1.34 コア  GPU   0.6%  VRAM    913 MB  RAM  10861 MB  [CPU 1 コア]
+  長い作業 2060 部品                    44.99 秒  CPU  1.35 コア  GPU   0.6%  VRAM    917 MB  RAM  10870 MB  [CPU 1 コア]
+  長い作業 2070 部品                    44.94 秒  CPU  1.35 コア  GPU   0.6%  VRAM    916 MB  RAM  10887 MB  [CPU 1 コア]
+  長い作業 2080 部品                    45.14 秒  CPU  1.35 コア  GPU   0.6%  VRAM    917 MB  RAM  10901 MB  [CPU 1 コア]
+  長い作業 2090 部品                    45.00 秒  CPU  1.35 コア  GPU   0.6%  VRAM    917 MB  RAM  10911 MB  [CPU 1 コア]
+  長い作業 2100 部品                    45.22 秒  CPU  1.35 コア  GPU   0.6%  VRAM    917 MB  RAM  10915 MB  [CPU 1 コア]
+  長い作業 2110 部品                    45.17 秒  CPU  1.35 コア  GPU   0.6%  VRAM    917 MB  RAM  10933 MB  [CPU 1 コア]
+  長い作業 2120 部品                    45.44 秒  CPU  1.35 コア  GPU   0.6%  VRAM    940 MB  RAM  10968 MB  [CPU 1 コア]
+  長い作業 2130 部品                    45.20 秒  CPU  1.35 コア  GPU   0.6%  VRAM    931 MB  RAM  10957 MB  [CPU 1 コア]
+  長い作業 2140 部品                    45.52 秒  CPU  1.35 コア  GPU   0.6%  VRAM    917 MB  RAM  10957 MB  [CPU 1 コア]
+  長い作業 2150 部品                    45.38 秒  CPU  1.34 コア  GPU   0.6%  VRAM    917 MB  RAM  10974 MB  [CPU 1 コア]
+  長い作業 2160 部品                    45.73 秒  CPU  1.34 コア  GPU   0.6%  VRAM    950 MB  RAM  10995 MB  [CPU 1 コア]
+  長い作業 2170 部品                    46.09 秒  CPU  1.35 コア  GPU   0.6%  VRAM    917 MB  RAM  10995 MB  [CPU 1 コア]
+  長い作業 2180 部品                    45.85 秒  CPU  1.35 コア  GPU   0.6%  VRAM    949 MB  RAM  11023 MB  [CPU 1 コア]
+  長い作業 2190 部品                    45.94 秒  CPU  1.34 コア  GPU   0.6%  VRAM    949 MB  RAM  11033 MB  [CPU 1 コア]
+  長い作業 2200 部品                    46.20 秒  CPU  1.34 コア  GPU   0.6%  VRAM    916 MB  RAM  11054 MB  [CPU 1 コア]
+  長い作業 2210 部品                    45.96 秒  CPU  1.35 コア  GPU   0.6%  VRAM    937 MB  RAM  11071 MB  [CPU 1 コア]
+  長い作業 2220 部品                    45.88 秒  CPU  1.34 コア  GPU   0.6%  VRAM    913 MB  RAM  11089 MB  [CPU 1 コア]
+  長い作業 2230 部品                    46.14 秒  CPU  1.34 コア  GPU   0.6%  VRAM    916 MB  RAM  11099 MB  [CPU 1 コア]
+  長い作業 2240 部品                    46.09 秒  CPU  1.34 コア  GPU   0.6%  VRAM    930 MB  RAM  11142 MB  [CPU 1 コア]
+  長い作業 2250 部品                    46.04 秒  CPU  1.34 コア  GPU   0.6%  VRAM    931 MB  RAM  11149 MB  [CPU 1 コア]
+  長い作業 2260 部品                    46.34 秒  CPU  1.34 コア  GPU   0.6%  VRAM    936 MB  RAM  11137 MB  [CPU 1 コア]
+  長い作業 2270 部品                    46.32 秒  CPU  1.35 コア  GPU   0.6%  VRAM    950 MB  RAM  11174 MB  [CPU 1 コア]
+  長い作業 2280 部品                    48.56 秒  CPU  1.33 コア  GPU   0.5%  VRAM    968 MB  RAM  11170 MB  [CPU 1 コア]
+  長い作業 2290 部品                    50.51 秒  CPU  1.38 コア  GPU   0.5%  VRAM    944 MB  RAM  11122 MB  [CPU 1 コア]
+  長い作業 2300 部品                    49.91 秒  CPU  1.39 コア  GPU   0.5%  VRAM    937 MB  RAM  11137 MB  [CPU 1 コア]
+  長い作業 2310 部品                    49.68 秒  CPU  1.40 コア  GPU   0.5%  VRAM    948 MB  RAM  11151 MB  [CPU 1 コア]
+  長い作業 2320 部品                    49.81 秒  CPU  1.40 コア  GPU   0.5%  VRAM    935 MB  RAM  11160 MB  [CPU 1 コア]
+  長い作業 2330 部品                    50.88 秒  CPU  1.39 コア  GPU   0.5%  VRAM    941 MB  RAM  11178 MB  [CPU 1 コア]
+  長い作業 2340 部品                    50.54 秒  CPU  1.40 コア  GPU   0.5%  VRAM    941 MB  RAM  11214 MB  [CPU 1 コア]
+  長い作業 2350 部品                    50.26 秒  CPU  1.39 コア  GPU   0.5%  VRAM    940 MB  RAM  11212 MB  [CPU 1 コア]
+  長い作業 2360 部品                    50.21 秒  CPU  1.40 コア  GPU   0.5%  VRAM    940 MB  RAM  11248 MB  [CPU 1 コア]
+  長い作業 2370 部品                    50.41 秒  CPU  1.39 コア  GPU   0.5%  VRAM    940 MB  RAM  11256 MB  [CPU 1 コア]
+  長い作業 2380 部品                    50.30 秒  CPU  1.39 コア  GPU   0.5%  VRAM    940 MB  RAM  11268 MB  [CPU 1 コア]
+  長い作業 2390 部品                    50.48 秒  CPU  1.39 コア  GPU   0.5%  VRAM    939 MB  RAM  11283 MB  [CPU 1 コア]
+  長い作業 2400 部品                    50.83 秒  CPU  1.39 コア  GPU   0.5%  VRAM    939 MB  RAM  11281 MB  [CPU 1 コア]
+  長い作業 2410 部品                    42.80 秒  CPU  0.96 コア  GPU   0.3%  VRAM    934 MB  RAM  11284 MB  [CPU 1 コア]  ! com_error: (-2147023170, 'リモート プロシージャ コールに失敗しました。', None, None)
+  → 落ちた．見立て:
+    - 直前: SOLIDWORKS 11,040 MB，GDI 5948，USER 1665，VRAM 718 MB，空きメモリ 26,483 MB，コミットの空き 14,013 MB
+    - イベントログ 2026-12-15T14:00:53 異常終了 ntdll.dll c0000374: ヒープ破損．長い作業で壊れたメモリ管理，アドイン，メモリ（DIMM）の不安定で起きる．何度も出るならメモリの検査（Windows メモリ診断，MemTest86）をする
+    - イベントログ 2026-12-15T14:00:48 異常終了 KERNELBASE.dll c0000005: アクセス違反（壊れた・解放済みのメモリを触った）
+  SOLIDWORKS を起動し直す
+  起動 4.77 秒
+  SOLIDWORKS 2024（32.5.0，32.5.0.48）C:\PROGRA~1\SOLIDW~1\SOLIDW~4
+
+■ 攻める: windows
+  窓 4 個                            5.54 秒  CPU  1.62 コア  GPU  11.9%  VRAM   1031 MB  RAM   1079 MB  [CPU 1 コア]
+  窓 8 個                            6.78 秒  CPU  1.64 コア  GPU  15.1%  VRAM   1272 MB  RAM   1499 MB  [CPU 1 コア]
+  窓 16 個                          12.14 秒  CPU  1.61 コア  GPU   9.4%  VRAM   1921 MB  RAM   2539 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  窓 32 個                          25.13 秒  CPU  1.53 コア  GPU   6.8%  VRAM   1913 MB  RAM   3528 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  窓 64 個                          53.35 秒  CPU  1.41 コア  GPU   2.1%  VRAM   1899 MB  RAM   4375 MB  [CPU 1 コア / VRAM ほぼ満杯]  ! RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304
+  → 失敗して止めた: RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304
+
+■ 攻める: parts
+  部品 64 個 組む                       0.00 秒  CPU  0.00 コア  GPU   0.0%  VRAM      0 MB  RAM      0 MB  [-]  ! AttributeError: 'NoneType' object has no attribute '_FlagAsMethod'
+  → 失敗して止めた: AttributeError: 'NoneType' object has no attribute '_FlagAsMethod'
+
+■ 攻める: step
+  STEP 用 部品 64 個 組む                5.67 秒  CPU  1.32 コア  GPU   0.1%  VRAM   1542 MB  RAM   2276 MB  [CPU 1 コア]
+  部品 64 個 STEP に書き出す             326.38 秒  CPU  1.00 コア  GPU   0.0%  VRAM   1512 MB  RAM   5214 MB  [CPU 1 コア]
+  部品 64 個 STEP を読み込む             155.05 秒  CPU  0.62 コア  GPU   0.0%  VRAM   1834 MB  RAM   3868 MB  [CPU 1 コア]
+  部品 64 個 読み込んだ STEP を保存する         2.60 秒  CPU  1.02 コア  GPU   2.4%  VRAM   1834 MB  RAM   4290 MB  [CPU 1 コア]
+  部品 64 個 読み込んだ STEP を組み込む         2.15 秒  CPU  1.06 コア  GPU   0.3%  VRAM   1613 MB  RAM   2676 MB  [CPU 1 コア]
+  STEP 用 部品 128 個 組む              10.33 秒  CPU  1.23 コア  GPU   0.1%  VRAM   1626 MB  RAM   2660 MB  [CPU 1 コア]
+  ! 600 秒応答なし．SOLIDWORKS を終わらせる
+  部品 128 個 STEP に書き出す            606.52 秒  CPU  1.00 コア  GPU   0.0%  VRAM   1542 MB  RAM   8626 MB  [CPU 1 コア]  ! com_error: (-2147023170, 'リモート プロシージャ コールに失敗しました。', None, None)
+  → 応答なしで止めた．見立て:
+    - 応答なしのまま戻らなかった（落ちてはいない）．処理が重すぎるか，内部で待ちに入った
+    - 直前: SOLIDWORKS 7,154 MB，GDI 1053，USER 1658，VRAM 1,540 MB，空きメモリ 30,478 MB，コミットの空き 28,808 MB
+  SOLIDWORKS を起動し直す
+  起動 5.22 秒
+  SOLIDWORKS 2024（32.5.0，32.5.0.48）C:\PROGRA~1\SOLIDW~1\SOLIDW~4
+
+■ 攻める: overlap
+  重なる部品 8 個 組む                     3.59 秒  CPU  1.18 コア  GPU   0.3%  VRAM    751 MB  RAM    666 MB  [CPU 1 コア]
+  重なる部品 8 個 干渉チェック                68.61 秒  CPU  1.00 コア  GPU   0.0%  VRAM    745 MB  RAM   1044 MB  [CPU 1 コア]
+  重なる部品 8 個 質量特性                   0.05 秒  CPU  0.43 コア  GPU   0.0%  VRAM    740 MB  RAM    850 MB  [待ち]
+  → 時間切れ
+
+結果: C:\Users\11Bigstone\Desktop\sw_bench\results\before.json
+報告: C:\Users\11Bigstone\Desktop\sw_bench\results\before.md（全体 21265.3 秒）
+
+■ どの部品が効くか
+- 処理の時間の内訳（何で決まっていたか）: CPU 1 コア 96%，CPU 多コア 4%
+- コアを 1 → 20 に増やしても速くならない: 部品の再構築（1.0 倍），アセンブリの再構築（1.1 倍），アセンブリの質量特性（1.2 倍），干渉チェック（1.0 倍），大規模 全再構築（1.2 倍），大規模 干渉チェック（1.3 倍）．これらは 1 コアの速さ（クロックと世代）で決まる
+- クロックを 3696 → 5221 MHz（1.41 倍） に上げると速くなる: 部品の再構築（1.34 倍），アセンブリの再構築（1.28 倍），干渉チェック（1.36 倍），大規模 全再構築（1.25 倍），大規模 干渉チェック（1.31 倍）．CPU の 1 コアの速さが効く
+- クロックを上げてもほぼ速くならない: アセンブリの質量特性（1.21 倍），描画 部品（1.11 倍），描画 アセンブリ（0.97 倍），描画 大規模（1.00 倍）（CPU 以外，GPU やディスクや待ちで決まる）
+- 部品の描画: 最大化 43.7 fps，小さい窓 44.5 fps．GPU の使用率が 89% で，描画は GPU が決めている．GPU の交換が効く
+- アセンブリの描画: 最大化 3.4 fps，小さい窓 3.5 fps．GPU の使用率が 84% で，描画は GPU が決めている．GPU の交換が効く
+- 部品の表示ごとの重さ（シェーディング 78.5 fps に対する時間の比）: エッジ付き 1.80 倍，隠線消去 2.68 倍，ワイヤフレーム 2.59 倍，RealView 2.49 倍，透明 5.10 倍．プロ向けとゲーム向けの GPU で差が出ると言われるのは，エッジ・隠線・RealView・透明の重さ．GPU を替えた前後で比べる
+- アセンブリの表示ごとの重さ（シェーディング 6.7 fps に対する時間の比）: エッジ付き 1.98 倍，隠線消去 3.57 倍，ワイヤフレーム 2.56 倍，透明 1.03 倍．プロ向けとゲーム向けの GPU で差が出ると言われるのは，エッジ・隠線・RealView・透明の重さ．GPU を替えた前後で比べる
+- 大規模アセンブリの表示ごとの重さ（シェーディング 3.0 fps に対する時間の比）: エッジ付き 2.15 倍，隠線消去 3.59 倍，ワイヤフレーム 2.99 倍，透明 1.02 倍．プロ向けとゲーム向けの GPU で差が出ると言われるのは，エッジ・隠線・RealView・透明の重さ．GPU を替えた前後で比べる
+- RealView: 使えない（GPU が認定されていないか，設定で切ってある）
+- VRAM: 最大 1,917 MB / 2,048 MB（94%）．足りていない．VRAM の多い GPU が効く．共有 GPU メモリを 2,093 MB 使った（VRAM から溢れた分を含む）
+- メモリ: SOLIDWORKS が最大 23,306 MB，空きの最小 13,590 MB / 49,050 MB．足りている
+- 落ちるまで（長い作業）: 落ちた．．直前: SOLIDWORKS 11,040 MB，GDI 5948，USER 1665，VRAM 718 MB，空きメモリ 26,483 MB，コミットの空き 14,013 MB
+- 落ちるまで（窓を増やす）: 失敗して止めた: RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304．max_windows 32
+- 落ちるまで（部品を増やす）: 失敗して止めた: AttributeError: 'NoneType' object has no attribute '_FlagAsMethod'．
+- 落ちるまで（部品の多い STEP）: 応答なしで止めた．max_step_parts 64．応答なしのまま戻らなかった（落ちてはいない）．処理が重すぎるか，内部で待ちに入った
+- 落ちるまで（重なる部品の干渉）: 時間切れ．max_overlap 8
