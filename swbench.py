@@ -1492,6 +1492,188 @@ class Heavy:
             order = [a for a in self.args.attacks.split(",") if a in score]
         return [(k, "，".join(why[k]) or "ほかの攻め方の後に") for k in order]
 
+    # ------------------------------------------------------------ 置き場所（ドライブ）で変わるか
+    def store_dirs(self):
+        """試すドライブ: --store で指定，無ければ空きが 20 GB 以上のローカルの固定ドライブ全部．"""
+        if self.args.store:
+            return [Path(d) for d in self.args.store]
+        out = []
+        for p in psutil.disk_partitions(all=False):
+            if "fixed" not in p.opts or "cdrom" in p.opts:
+                continue
+            try:
+                if psutil.disk_usage(p.mountpoint).free > 20 * 2**30:
+                    root = Path(p.mountpoint)
+                    # 作業フォルダのあるドライブ（ふつうは C:）は作業フォルダの中に置き，ドライブの直下を汚さない
+                    same = self.work.drive.upper() == root.drive.upper()
+                    out.append(self.work / "store" if same else root / "swbench_store")
+            except OSError:
+                pass
+        return out
+
+    @staticmethod
+    def rmtree(p):
+        for _ in range(10):                    # SOLIDWORKS が閉じた直後はまだ掴んでいることがある
+            shutil.rmtree(p, ignore_errors=True)
+            if not Path(p).exists():
+                return
+            time.sleep(1)
+
+    @staticmethod
+    def physical_of(folder):
+        """フォルダのあるドライブの物理ディスク名（psutil の PhysicalDriveN）とその型番．"""
+        letter = Path(folder).drive.rstrip(":")
+        rc, out = run_cmd(["powershell", "-NoProfile", "-Command",
+                           f"$p=Get-Partition -DriveLetter {letter};$d=Get-Disk -Number $p.DiskNumber;"
+                           "\"$($p.DiskNumber)|$($d.FriendlyName)|$($d.BusType)\""])
+        try:
+            n, name, bus = out.strip().split("|")
+            return f"PhysicalDrive{int(n)}", f"{name}（{bus}）"
+        except ValueError:
+            return None, None
+
+    @staticmethod
+    def cold_copy(src, dst):
+        """キャッシュを通さずに写す（robocopy /J）．写したファイルは Windows のファイルキャッシュに載らないので，
+        次に SOLIDWORKS が開くときは本当にディスクから読む（管理者でなくてもキャッシュを空にしたのと同じになる）．"""
+        Heavy.rmtree(dst)
+        t0 = time.perf_counter()
+        r = subprocess.run(["robocopy", str(src), str(dst), "/E", "/J", "/NFL", "/NDL", "/NJH", "/NJS", "/NP"],
+                           capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if r.returncode >= 8:
+            raise RuntimeError(f"robocopy に失敗 {r.returncode}")
+        return time.perf_counter() - t0
+
+    def close_under(self, root):
+        root = str(root).lower()
+        for d in list(call0(self.app, "GetDocuments") or ()):
+            try:
+                if (M(d, "GetPathName") or "").lower().startswith(root):
+                    self.app.CloseDoc(M(d, "GetTitle"))
+            except Exception:
+                pass
+        try:                                     # 最後に開いたフォルダを SOLIDWORKS が掴んだままにしないように
+            M(self.app, "SetCurrentWorkingDirectory")(str(self.work))
+        except Exception:
+            pass
+
+    def run_storage(self):
+        """同じファイルを置き場所（NVMe・SATA など）だけ変えて開く・書き出す．毎回キャッシュを通さずに写し直して，
+        ディスクから本当に読む状態で測る．ドライブの順は ABBA に並べて，時間とともに遅くなる分を打ち消す．"""
+        dirs = self.store_dirs()
+        res = self.results["storage"] = {"drives": {}, "rounds": []}
+        if len(dirs) < 2:
+            res["note"] = "比べるドライブが 2 つ無い（--store で 2 つ以上のフォルダを指定する）"
+            log(f"\n■ 置き場所: {res['note']}")
+            return
+        h = HIER[self.args.size]
+        K, S_, inst = h["K"], h["S"], h["inst"]
+        src = self.work / "store_src"
+        shutil.rmtree(src, ignore_errors=True)
+        (src / "asm").mkdir(parents=True)
+        log(f"\n■ 置き場所で変わるか（{'，'.join(str(d) for d in dirs)}）")
+        # 試すファイル: 手作業と同じ形のアセンブリ（合致なし）と，ばらばらに開く部品
+        self.busy(True)
+        unit = src / "unit.SLDPRT"
+        self.unit_part(unit, 40, self.size["unit"], 4)
+        parts = self.copies(unit, src / "asm", K * S_, "p")
+        subs = []
+        for j in range(K):
+            a = self.new_doc(self.tpl["asm"], 0, 0, 0)
+            self.quiet(a, True)
+            ps = parts[j * S_:(j + 1) * S_]
+            self.add_many(a, ps, [(i * 45.0, 0, 0) for i in range(len(ps))])
+            sp = src / "asm" / f"sub_{j:03d}.SLDASM"
+            self.save_as(a, sp)
+            self.app.CloseDoc(call0(a, "GetTitle"))
+            subs.append(sp)
+        a = self.new_doc(self.tpl["asm"], 0, 0, 0)
+        self.quiet(a, True)
+        sl = [s for s in subs for _ in range(inst)]
+        self.add_many(a, sl, [(0, i * 80.0, 0) for i in range(len(sl))])
+        self.save_as(a, src / "asm" / "top.SLDASM")
+        self.close_ours()
+        n_loose = min(200, K * S_)
+        self.copies(unit, src / "loose", n_loose, "q")
+        release = self.work / "release.SLDPRT"                 # 最後に開いて，試したフォルダを SOLIDWORKS に放させる
+        shutil.copyfile(unit, release)
+        unit.unlink()
+        size_mb = sum(f.stat().st_size for f in src.rglob("*") if f.is_file()) / 2**20
+        res.update(files=sum(1 for f in src.rglob("*") if f.is_file()), size_mb=round(size_mb),
+                   components=K * S_ * inst, unique_parts=K * S_, loose_parts=n_loose)
+        log(f"  試すファイル: {res['files']} 個，{size_mb:,.0f} MB（アセンブリ 部品 {K * S_ * inst} 個，ばらばらの部品 {n_loose} 個）")
+        for d in dirs:
+            pd, name = self.physical_of(d)
+            res["drives"][str(d)] = {"physical": pd, "model": name}
+            log(f"  {d}: {name}")
+        order = (dirs + dirs[::-1]) * self.args.store_rounds           # ABBA
+        P = "置き場所: "
+        for k, d in enumerate(order):
+            pd = res["drives"][str(d)]["physical"]
+            run = d / f"r{k:02d}"
+            rnd = {"folder": str(d), "physical": pd, "round": k}
+
+            def disk_read():
+                c = psutil.disk_io_counters(perdisk=True).get(pd)
+                return (c.read_bytes, c.write_bytes) if c else (0, 0)
+
+            def timed(label, fn):
+                r0, w0 = disk_read()
+                m = self.measure(f"{P}{label}（{d.drive} {k + 1} 回目）", fn, store=False)
+                r1, w1 = disk_read()
+                m["disk_read_mb"] = round((r1 - r0) / 2**20, 1)                 # 物理ディスクから本当に読んだ量
+                m["disk_write_mb"] = round((w1 - w0) / 2**20, 1)
+                rnd[label] = m
+                return m
+            rnd["copy_seconds"] = round(self.cold_copy(src, run), 1)
+            holder = {}
+
+            def op(opts):
+                def f():
+                    self.busy(True)
+                    e, w_ = byref_int(), byref_int()
+                    doc = self.app.OpenDoc6(str(run / "asm" / "top.SLDASM"), ASM, opts, "", e, w_)
+                    if doc is None:
+                        raise RuntimeError(f"開けない err={load_error(e.value)}")
+                    holder["a"] = doc
+                return f
+            timed("アセンブリを開く（キャッシュなし）", op(1))
+            self.close_under(run)
+            timed("アセンブリを開く（キャッシュあり）", op(1))
+            def save_all():
+                self.busy(True)
+                a = holder["a"]
+                docs = self.part_docs_of(a)
+                for md in docs:
+                    md.SetSaveFlag()                                     # 変更したことにして，全部を書き直させる
+                self._save(a)
+                return {"docs_saved": len(docs) + 1}
+            timed("全部を保存（部品も全部書き直す）", save_all)
+            self.close_under(run)
+
+            def loose():
+                self.busy(True)
+                for p in sorted((run / "loose").glob("*.SLDPRT")):
+                    doc = self.open(p, PART)
+                    doc.SetSaveFlag()
+                    self._save(doc)
+                    self.app.CloseDoc(call0(doc, "GetTitle"))
+            timed(f"部品を {n_loose} 個 1 つずつ開いて保存して閉じる（キャッシュなし）", loose)
+            self.close_under(run)
+            self.rmtree(run)
+            res["rounds"].append(rnd)
+        self.rmtree(src)
+        try:
+            doc = self.open(release, PART)
+            self.app.CloseDoc(call0(doc, "GetTitle"))
+            release.unlink()
+        except Exception:
+            pass
+        for d in dirs:
+            self.rmtree(d)                     # 空で残ったフォルダも消す（試すフォルダはこのスクリプトが作ったもの）
+            if d.exists():
+                self.results["notes"].append(f"置き場所の試験のフォルダが消せずに残った: {d}")
+
     def run_stress(self):
         lim = STRESS[self.args.size]
         plan = self.plan_attacks()
@@ -2546,6 +2728,7 @@ def verdict(res):
     vt = res["system"].get("vram_total_mb")
     # 単体・手作業・落ちるまでの各段をまとめて，VRAM とメモリの最大を見る
     st_steps = [m for a in (res.get("stress") or {}).get("attacks", {}).values() for m in a.get("steps", [])]
+    st_steps += [m for r in (res.get("storage") or {}).get("rounds", []) for m in r.values() if isinstance(m, dict)]
     allm = [m for m in list(tests.values()) + list(g.values()) + st_steps if isinstance(m, dict) and m.get("seconds") is not None]
     peak_vram = max([m.get("vram_adapter", 0) for m in allm] or [0])
     peak_shared = max([m.get("shared_sw", 0) for m in allm] or [0])
@@ -2586,12 +2769,62 @@ def verdict(res):
             last = (a.get("steps") or [{}])[-1].get("label")
             parts = [str(a.get("result")), extra, f"最後の段 {last}" if last else ""] + diag[:3]
             lines.append(f"- 落ちるまで（{head}）: " + "．".join(x for x in parts if x))
+    lines += storage_lines(res)
     mem = res["sweeps"].get("memory")
     if mem:
         base_t = res["tests"].get("アセンブリを開く（2 回目）", {}).get("seconds")
         t = mem["tests"].get("アセンブリを開く", {}).get("seconds")
         if base_t and t:
             lines.append(f"- 空きメモリを {mem['keep_gb']} GB にすると，アセンブリを開くのが {t / base_t:.2f} 倍の時間になった")
+    return lines
+
+
+def storage_table(res):
+    """置き場所の試験を，処理 x ドライブの中央値にまとめる．{処理: {ドライブ: {seconds, all, disk_read_mb, cores}}}"""
+    st = res.get("storage") or {}
+    out = {}
+    for r in st.get("rounds", []):
+        for label, m in r.items():
+            if isinstance(m, dict) and "seconds" in m and not m.get("error"):          # 失敗した回は入れない
+                out.setdefault(label, {}).setdefault(r["folder"], []).append(m)
+    tab = {}
+    for label, per in out.items():
+        for drv, ms in per.items():
+            secs = sorted(m["seconds"] for m in ms)
+            mid = sorted(ms, key=lambda m: m["seconds"])[len(ms) // 2]
+            tab.setdefault(label, {})[drv] = {"seconds": mid["seconds"], "all": secs,
+                                              "disk_read_mb": mid.get("disk_read_mb"), "disk_write_mb": mid.get("disk_write_mb"),
+                                              "cores": mid.get("cores"), "error": mid.get("error")}
+    return tab
+
+
+def storage_lines(res):
+    st = res.get("storage") or {}
+    if not st.get("rounds"):
+        return [f"- 置き場所: {st['note']}"] if st.get("note") else []
+    tab = storage_table(res)
+    drives = list(st["drives"])
+    name = {d: f"{Path(d).drive}（{(st['drives'][d].get('model') or '?')}）" for d in drives}
+    lines = [f"- 置き場所（同じ {st.get('files')} 個 {st.get('size_mb'):,} MB のファイルを，毎回キャッシュを通さずに写して開く）: "
+             + "，".join(name[d] for d in drives)]
+    base = drives[0]
+    worst = 1.0
+    for label, per in tab.items():
+        if base not in per:
+            continue
+        b = per[base]["seconds"]
+        parts = []
+        for d in drives:
+            if d in per:
+                v = per[d]
+                parts.append(f"{Path(d).drive} {v['seconds']:.1f} 秒（ディスクから読んだ {v['disk_read_mb'] or 0:,.0f} MB）")
+                if d != base and b >= 2.0:          # 2 秒未満はばらつきが大きいので結論に入れない
+                    worst = max(worst, v["seconds"] / b, b / v["seconds"] if v["seconds"] else 1)
+        ratio = "，".join(f"{Path(d).drive}/{Path(base).drive} {per[d]['seconds'] / b:.2f} 倍" for d in drives[1:] if d in per and b)
+        lines.append(f"  - {label}: " + "，".join(parts) + (f"．{ratio}" if ratio else ""))
+    lines.append("  - 結論: " + ("置き場所でほとんど変わらない（差 5% 未満）．SOLIDWORKS の開く・書き出す時間は SSD の速さで決まっていない"
+                                if worst < 1.05 else
+                                f"置き場所で最大 {worst:.2f} 倍変わる．遅い方のドライブの処理を見る"))
     return lines
 
 
@@ -2675,6 +2908,27 @@ def report(res, path):
             k = f"{e.get('module') or e['kind']} {e.get('code') or ''}".strip()
             cnt[k] = cnt.get(k, 0) + 1
         L += ["", "多い順: " + "，".join(f"{k} {v} 回" for k, v in sorted(cnt.items(), key=lambda kv: -kv[1]))]
+    tab = storage_table(res)
+    if tab:
+        drives = list(res["storage"]["drives"])
+        L += ["", "## 置き場所（ドライブ）で変わるか", "",
+              "同じファイルを毎回 robocopy /J（キャッシュを通さない）で写し直し，ドライブの順を ABBA に並べて測った．"
+              "「ディスクから読んだ」は物理ディスクの読み取りの量（キャッシュから読めば 0 に近い）．", "",
+              "| 処理 | " + " | ".join(f"{Path(d).drive} {res['storage']['drives'][d].get('model') or ''}" for d in drives) + " |",
+              "|---|" + "---|" * len(drives)]
+        for label, per in tab.items():
+            cells = []
+            for d in drives:
+                v = per.get(d)
+                cells.append("-" if not v else f"{v['seconds']:.1f} 秒（{'，'.join(f'{x:.1f}' for x in v['all'])}）"
+                             f" 読 {v['disk_read_mb'] or 0:,.0f} MB / 書 {v['disk_write_mb'] or 0:,.0f} MB"
+                             + (f" ⚠{v['error']}" if v.get("error") else ""))
+            L.append(f"| {label} | " + " | ".join(cells) + " |")
+        copies = {}
+        for r in res["storage"]["rounds"]:
+            copies.setdefault(r["folder"], []).append(r.get("copy_seconds"))
+        L += ["", "写すのにかかった秒（robocopy /J，SOLIDWORKS を通さない）: "
+              + "，".join(f"{Path(d).drive} {v}" for d, v in copies.items())]
     st = res.get("stress")
     if st:
         L += ["", "## 落ちるまで", "", "攻めた順: " + " → ".join(f"{k}（{w}）" for k, w in st["plan"]), ""]
@@ -2820,12 +3074,12 @@ def cmd_run(args):
         t0 = time.perf_counter()
         suites = [x.strip() for x in args.suite.split(",")]
         if "all" in suites:
-            suites = ["basic", "manual", "stress"]
+            suites = ["basic", "manual", "storage", "stress"]
         res["suites"] = suites
         b.work.mkdir(parents=True, exist_ok=True)
         try:
             for suite in suites:
-                fn = {"basic": b.run, "manual": b.run_manual, "stress": b.run_stress}[suite]
+                fn = {"basic": b.run, "manual": b.run_manual, "storage": b.run_storage, "stress": b.run_stress}[suite]
                 try:
                     fn()
                 except SWCrashed as e:
@@ -2881,7 +3135,9 @@ def main():
     r.add_argument("--progid", help="SOLIDWORKS の COM 名（版の指定．例 SldWorks.Application.32 = 2024，.33 = 2025）")
     r.add_argument("--keep", action="store_true", help="作ったモデルを消さない")
     r.add_argument("--suite", default="basic,manual",
-                   help="試験の組（basic: 処理ごとと掃引，manual: 大規模アセンブリの手作業，stress: 落ちるまで，all: 全部）．既定 basic,manual")
+                   help="試験の組（basic: 処理ごとと掃引，manual: 大規模アセンブリの手作業，storage: 置き場所（ドライブ）で変わるか，stress: 落ちるまで，all: 全部）．既定 basic,manual")
+    r.add_argument("--store", action="append", help="置き場所の試験で比べるフォルダ（何度でも．既定は空きが 20 GB 以上のローカルの固定ドライブ全部）")
+    r.add_argument("--store-rounds", type=int, default=2, help="置き場所の試験の ABBA の繰り返し（既定 2．ドライブごとに 4 回）")
     r.add_argument("--stress-minutes", type=float, default=180, help="落ちるまでの試験に使う最長の分（既定 180）")
     r.add_argument("--step-limit", type=float, default=900,
                    help="落ちるまでの試験で，1 段がこの秒数を超えたらその攻め方をやめて次へ（既定 900）")
