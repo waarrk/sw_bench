@@ -10,7 +10,8 @@
 - ディスク: Samsung SSD 860 EVO 500GB（SATA/SSD），Samsung SSD 980 500GB（NVMe/SSD）
 - 画面: 1710x1073
 - OS: Microsoft Windows 11 Pro 10.0.26300，電源プラン 電源設定の GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (バランス)，GPU のハードウェア スケジューリング None，起動から 9.5 時間
-- SSD（C:\Users\11BIGS~1\AppData\Local\Temp）: 測れなかった（'cp932' codec can't encode character '\xb5' in position 63: illegal multibyte sequence）
+- SSD（C:\Users\11BIGS~1\AppData\Local\Temp）: 順次 読み 2,446 / 書き 1,576 MB/s，4K ランダム 読み 10,608 / 書き 21,396 IOPS（読み 1 回 94.3 µs）
+- SSD（Z:\swbench_disk）: 順次 読み 528 / 書き 497 MB/s，4K ランダム 読み 9,344 / 書き 17,637 IOPS（読み 1 回 107.0 µs）
 
 開始時に CPU を使っていたほかのプロセス: Code.exe 28%，System 2%（1 コア = 100%）
 
@@ -18,7 +19,8 @@
 
 - VRAM: 最大 1,934 MB / 2,048 MB（94%）．足りていない．VRAM の多い GPU が効く．共有 GPU メモリを 4,788 MB 使った（VRAM から溢れた分を含む）
 - メモリ: SOLIDWORKS が最大 25,137 MB，空きの最小 10,761 MB / 49,050 MB．足りている
-- 落ちるまで（窓を増やす）: 失敗して止めた: RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304．max_windows 32．最後の段 窓 64 個
+- SSD: 順次読み 2,446 MB/s，4K 読み 10,608 IOPS．SOLIDWORKS の読み書きは合計 12,499 MB，ディスクで決まった処理は 0.0 秒
+- 落ちるまで（窓を増やす）: 失敗して止めた: RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304（swFileCriticalDataRepairError（資源が尽きたときにも出る．中身の同じファイルでも出た））．max_windows 32．最後の段 窓 64 個
 - 落ちるまで（部品を増やす）: 時間切れ．max_parts 512．最後の段 部品 512 個 断面表示を戻す
 - 落ちるまで（部品の多い STEP）: 1 段が 900 秒を超えたので止めた（部品 128 個 STEP を読み込む 1018 秒）．max_step_parts 64．最後の段 部品 128 個 STEP を読み込む
 - 落ちるまで（重なる部品の干渉）: 1 段が 900 秒を超えたので止めた（重なる部品 32 個 干渉チェック 2070 秒）．max_overlap 16．最後の段 重なる部品 32 個 干渉チェック
@@ -137,7 +139,7 @@
 
 攻めた順: windows（過去に画面まわりで落ちた，過去に画面まわりで落ちた，過去に画面まわりで落ちた） → parts（過去にアセンブリの処理で落ちた） → step（ほかの攻め方の後に） → overlap（過去に並列計算（VCOMP140）で落ちた） → chain（ほかの攻め方の後に）
 
-### windows: 失敗して止めた: RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304
+### windows: 失敗して止めた: RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304（swFileCriticalDataRepairError（資源が尽きたときにも出る．中身の同じファイルでも出た））
 
 - max_windows: 32
 - fps_at_max: 70.85
@@ -256,3 +258,5 @@
 
 - 既定のテンプレート（drw）Z:\11bigstone\CADSystem\01_Solidworks\01_System\01_DocumentTemplate\01_Draw\拾壱図面A3.drwdot が無いので C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2023\templates\図面.DRWDOT を使った
 - 既定のテンプレート（drw）Z:\11bigstone\CADSystem\01_Solidworks\01_System\01_DocumentTemplate\01_Draw\拾壱図面A3.drwdot が無いので C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2023\templates\図面.DRWDOT を使った
+- SSD は本番では結果の表示（µ の文字）で止まった．before と同じ日に測り直した値を入れた
+- 開けないときのエラー番号に swFileLoadError_e の名前を後から書き足した

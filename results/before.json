@@ -3740,7 +3740,8 @@
   "実行後に直した: graphics_caps の RealView はモデルごとに記録し直した（実行時は大規模アセンブリの結果で上書きされ『使えない』と出ていた．部品では測れている）",
   "この実行の落ちるまでの試験は旧版（churn が持ち時間をほぼ使い切り，窓のあと資源が尽きた SOLIDWORKS のまま parts に進み，STEP の書き出しを応答なしとして止めた）．直した版での残りの攻め方は before_stress.json",
   "長い作業（churn）の漏れ: 1 文書ごとに GDI 2 個，カーネルハンドル約 25 個，private 約 0.8 MB が戻らない．2410 文書目（GDI 5948，ハンドル 101236）で ntdll c0000374（ヒープ破損）で落ちた",
-  "SSD は本番では結果の表示（µ の文字）で止まったので，本番の後に同じ条件（1024 MB，キャッシュを通さない）で測り直した"
+  "SSD は本番では結果の表示（µ の文字）で止まったので，本番の後に同じ条件（1024 MB，キャッシュを通さない）で測り直した",
+  "開けないときのエラー番号に swFileLoadError_e の名前を後から書き足した"
  ],
  "label": "before",
  "size": "large",
@@ -11392,7 +11393,7 @@
       "gdi": 9957,
       "user": 8179,
       "write_mb": 0.7,
-      "error": "RuntimeError: 開けない: C:\\Users\\11Bigstone\\AppData\\Local\\Temp\\swbench_work\\heavy\\parts\\h_00057.SLDPRT err=4194304",
+      "error": "RuntimeError: 開けない: C:\\Users\\11Bigstone\\AppData\\Local\\Temp\\swbench_work\\heavy\\parts\\h_00057.SLDPRT err=4194304（swFileCriticalDataRepairError（資源が尽きたときにも出る．中身の同じファイルでも出た））",
       "class": "CPU 1 コア / VRAM ほぼ満杯",
       "label": "窓 64 個"
      }
@@ -11400,7 +11401,7 @@
     "limit": 1024,
     "max_windows": 32,
     "fps_at_max": 67.03,
-    "result": "失敗して止めた: RuntimeError: 開けない: C:\\Users\\11Bigstone\\AppData\\Local\\Temp\\swbench_work\\heavy\\parts\\h_00057.SLDPRT err=4194304",
+    "result": "失敗して止めた: RuntimeError: 開けない: C:\\Users\\11Bigstone\\AppData\\Local\\Temp\\swbench_work\\heavy\\parts\\h_00057.SLDPRT err=4194304（swFileCriticalDataRepairError（資源が尽きたときにも出る．中身の同じファイルでも出た））",
     "samples_file": "C:\\Users\\11Bigstone\\Desktop\\sw_bench\\results\\before_stress_windows.jsonl",
     "last": {
      "time": "2026-12-15T14:03:08",

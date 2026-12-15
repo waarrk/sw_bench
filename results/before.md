@@ -29,9 +29,9 @@
 - RealView: 使える（部品 使える，アセンブリ 使えない，大規模 使えない）
 - VRAM: 最大 1,921 MB / 2,048 MB（94%）．足りていない．VRAM の多い GPU が効く．共有 GPU メモリを 2,093 MB 使った（VRAM から溢れた分を含む）
 - メモリ: SOLIDWORKS が最大 23,306 MB，空きの最小 13,590 MB / 49,050 MB．足りている
-- SSD: 順次読み 2,446 MB/s，4K 読み 10,608 IOPS．SOLIDWORKS の読み書きは合計 16,519 MB，ディスクで決まった処理は 0.0 秒．アセンブリを開く 1 回目 8.9 秒（読み 187.8 MB），2 回目 9.0 秒．開く時間は SSD より CPU で決まる
+- SSD: 順次読み 2,446 MB/s，4K 読み 10,608 IOPS．SOLIDWORKS の読み書きは合計 27,690 MB，ディスクで決まった処理は 0.0 秒．アセンブリを開く 1 回目 8.9 秒（読み 187.8 MB），2 回目 9.0 秒．開く時間は SSD より CPU で決まる
 - 落ちるまで（長い作業）: 落ちた．最後の段 長い作業 2410 部品．直前: SOLIDWORKS 11,040 MB，GDI 5948，USER 1665，VRAM 718 MB，空きメモリ 26,483 MB，コミットの空き 14,013 MB．イベントログ 2026-12-15T14:00:53 異常終了 ntdll.dll c0000374: ヒープ破損．長い作業で壊れたメモリ管理，アドイン，メモリ（DIMM）の不安定で起きる．何度も出るならメモリの検査（Windows メモリ診断，MemTest86）をする．イベントログ 2026-12-15T14:00:48 異常終了 KERNELBASE.dll c0000005: アクセス違反（壊れた・解放済みのメモリを触った）
-- 落ちるまで（窓を増やす）: 失敗して止めた: RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304．max_windows 32．最後の段 窓 64 個
+- 落ちるまで（窓を増やす）: 失敗して止めた: RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304（swFileCriticalDataRepairError（資源が尽きたときにも出る．中身の同じファイルでも出た））．max_windows 32．最後の段 窓 64 個
 - 落ちるまで（部品を増やす）: 失敗して止めた: AttributeError: 'NoneType' object has no attribute '_FlagAsMethod'．最後の段 部品 64 個 組む
 - 落ちるまで（部品の多い STEP）: 応答なしで止めた．max_step_parts 64．最後の段 部品 128 個 STEP に書き出す．応答なしのまま戻らなかった（落ちてはいない）．処理が重すぎるか，内部で待ちに入った．直前: SOLIDWORKS 7,154 MB，GDI 1053，USER 1658，VRAM 1,540 MB，空きメモリ 30,478 MB，コミットの空き 28,808 MB
 - 落ちるまで（重なる部品の干渉）: 時間切れ．max_overlap 8．最後の段 重なる部品 8 個 質量特性
@@ -495,7 +495,7 @@
 
 1 秒ごとの値: `C:\Users\11Bigstone\Desktop\sw_bench\results\before_stress_churn.jsonl`
 
-### windows: 失敗して止めた: RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304
+### windows: 失敗して止めた: RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304（swFileCriticalDataRepairError（資源が尽きたときにも出る．中身の同じファイルでも出た））
 
 - max_windows: 32
 - fps_at_max: 67.03
@@ -563,3 +563,4 @@
 - この実行の落ちるまでの試験は旧版（churn が持ち時間をほぼ使い切り，窓のあと資源が尽きた SOLIDWORKS のまま parts に進み，STEP の書き出しを応答なしとして止めた）．直した版での残りの攻め方は before_stress.json
 - 長い作業（churn）の漏れ: 1 文書ごとに GDI 2 個，カーネルハンドル約 25 個，private 約 0.8 MB が戻らない．2410 文書目（GDI 5948，ハンドル 101236）で ntdll c0000374（ヒープ破損）で落ちた
 - SSD は本番では結果の表示（µ の文字）で止まったので，本番の後に同じ条件（1024 MB，キャッシュを通さない）で測り直した
+- 開けないときのエラー番号に swFileLoadError_e の名前を後から書き足した

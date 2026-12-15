@@ -10,7 +10,9 @@
  "dialogs": [],
  "notes": [
   "既定のテンプレート（drw）Z:\\11bigstone\\CADSystem\\01_Solidworks\\01_System\\01_DocumentTemplate\\01_Draw\\拾壱図面A3.drwdot が無いので C:\\ProgramData\\SOLIDWORKS\\SOLIDWORKS 2023\\templates\\図面.DRWDOT を使った",
-  "既定のテンプレート（drw）Z:\\11bigstone\\CADSystem\\01_Solidworks\\01_System\\01_DocumentTemplate\\01_Draw\\拾壱図面A3.drwdot が無いので C:\\ProgramData\\SOLIDWORKS\\SOLIDWORKS 2023\\templates\\図面.DRWDOT を使った"
+  "既定のテンプレート（drw）Z:\\11bigstone\\CADSystem\\01_Solidworks\\01_System\\01_DocumentTemplate\\01_Draw\\拾壱図面A3.drwdot が無いので C:\\ProgramData\\SOLIDWORKS\\SOLIDWORKS 2023\\templates\\図面.DRWDOT を使った",
+  "SSD は本番では結果の表示（µ の文字）で止まった．before と同じ日に測り直した値を入れた",
+  "開けないときのエラー番号に swFileLoadError_e の名前を後から書き足した"
  ],
  "label": "before_stress",
  "size": "large",
@@ -893,8 +895,32 @@
  ],
  "disk": [
   {
+   "drive": "C:",
+   "file_mb": 1024,
+   "seq_write_mbps": 1576,
+   "seq_read_mbps": 2446,
+   "rand4k_read_iops": 10608,
+   "rand4k_read_mbps": 41.4,
+   "rand4k_read_latency_us": 94.3,
+   "rand4k_write_iops": 21396,
+   "rand4k_write_mbps": 83.6,
+   "rand4k_write_latency_us": 46.7,
    "folder": "C:\\Users\\11BIGS~1\\AppData\\Local\\Temp",
-   "error": "'cp932' codec can't encode character '\\xb5' in position 63: illegal multibyte sequence"
+   "note": "本番の後（同じ日）に測り直した"
+  },
+  {
+   "drive": "Z:",
+   "file_mb": 1024,
+   "seq_write_mbps": 497,
+   "seq_read_mbps": 528,
+   "rand4k_read_iops": 9344,
+   "rand4k_read_mbps": 36.5,
+   "rand4k_read_latency_us": 107.0,
+   "rand4k_write_iops": 17637,
+   "rand4k_write_mbps": 68.9,
+   "rand4k_write_latency_us": 56.7,
+   "folder": "Z:\\swbench_disk",
+   "note": "本番の後（同じ日）に測り直した"
   }
  ],
  "progid": "SldWorks.Application.32",
@@ -1364,7 +1390,7 @@
       "gdi": 9958,
       "user": 8181,
       "write_mb": 0.7,
-      "error": "RuntimeError: 開けない: C:\\Users\\11Bigstone\\AppData\\Local\\Temp\\swbench_work\\heavy\\parts\\h_00057.SLDPRT err=4194304",
+      "error": "RuntimeError: 開けない: C:\\Users\\11Bigstone\\AppData\\Local\\Temp\\swbench_work\\heavy\\parts\\h_00057.SLDPRT err=4194304（swFileCriticalDataRepairError（資源が尽きたときにも出る．中身の同じファイルでも出た））",
       "class": "CPU 1 コア / VRAM ほぼ満杯",
       "label": "窓 64 個"
      }
@@ -1372,7 +1398,7 @@
     "limit": 1024,
     "max_windows": 32,
     "fps_at_max": 70.85,
-    "result": "失敗して止めた: RuntimeError: 開けない: C:\\Users\\11Bigstone\\AppData\\Local\\Temp\\swbench_work\\heavy\\parts\\h_00057.SLDPRT err=4194304",
+    "result": "失敗して止めた: RuntimeError: 開けない: C:\\Users\\11Bigstone\\AppData\\Local\\Temp\\swbench_work\\heavy\\parts\\h_00057.SLDPRT err=4194304（swFileCriticalDataRepairError（資源が尽きたときにも出る．中身の同じファイルでも出た））",
     "samples_file": "C:\\Users\\11Bigstone\\Desktop\\sw_bench\\results\\before_stress_stress_windows.jsonl",
     "last": {
      "time": "2026-12-15T14:26:29",

@@ -2565,8 +2565,8 @@ def verdict(res):
         d = disk[0]
         o1 = tests.get("アセンブリを開く（1 回目）", {})
         o2 = tests.get("アセンブリを開く（2 回目）", {})
-        io = sum(m.get("read_mb", 0) + m.get("write_mb", 0) for m in tests.values() if isinstance(m, dict))
-        io_t = sum(m["seconds"] for m in tests.values() if m.get("class", "").startswith("ディスク"))
+        io = sum((m.get("read_mb") or 0) + (m.get("write_mb") or 0) for m in allm)
+        io_t = sum(m["seconds"] for m in allm if (m.get("class") or "").startswith("ディスク"))
         msg = (f"- SSD: 順次読み {d['seq_read_mbps']:,} MB/s，4K 読み {d['rand4k_read_iops']:,} IOPS．"
                f"SOLIDWORKS の読み書きは合計 {io:,.0f} MB，ディスクで決まった処理は {io_t:.1f} 秒")
         if o1.get("seconds") and o2.get("seconds"):
