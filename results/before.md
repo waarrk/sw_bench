@@ -10,7 +10,8 @@
 - ディスク: Samsung SSD 860 EVO 500GB（SATA/SSD），Samsung SSD 980 500GB（NVMe/SSD）
 - 画面: 1920x1080
 - OS: Microsoft Windows 11 Pro 10.0.26300，電源プラン 電源設定の GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (バランス)，GPU のハードウェア スケジューリング None，起動から 3.6 時間
-- SSD（C:\Users\11BIGS~1\AppData\Local\Temp）: 測れなかった（'cp932' codec can't encode character '\xb5' in position 63: illegal multibyte sequence）
+- SSD（C:\Users\11BIGS~1\AppData\Local\Temp）: 順次 読み 2,446 / 書き 1,576 MB/s，4K ランダム 読み 10,608 / 書き 21,396 IOPS（読み 1 回 94.3 µs）
+- SSD（Z:\swbench_disk）: 順次 読み 528 / 書き 497 MB/s，4K ランダム 読み 9,344 / 書き 17,637 IOPS（読み 1 回 107.0 µs）
 
 開始時に CPU を使っていたほかのプロセス: Code.exe 29%，SshRegister.exe 6%，System 2%，dwm.exe 2%，MsMpEng.exe 1%，codex.exe 1%，PfuSshImgProc.exe 1%（1 コア = 100%）
 
@@ -28,6 +29,7 @@
 - RealView: 使える（部品 使える，アセンブリ 使えない，大規模 使えない）
 - VRAM: 最大 1,921 MB / 2,048 MB（94%）．足りていない．VRAM の多い GPU が効く．共有 GPU メモリを 2,093 MB 使った（VRAM から溢れた分を含む）
 - メモリ: SOLIDWORKS が最大 23,306 MB，空きの最小 13,590 MB / 49,050 MB．足りている
+- SSD: 順次読み 2,446 MB/s，4K 読み 10,608 IOPS．SOLIDWORKS の読み書きは合計 16,519 MB，ディスクで決まった処理は 0.0 秒．アセンブリを開く 1 回目 8.9 秒（読み 187.8 MB），2 回目 9.0 秒．開く時間は SSD より CPU で決まる
 - 落ちるまで（長い作業）: 落ちた．最後の段 長い作業 2410 部品．直前: SOLIDWORKS 11,040 MB，GDI 5948，USER 1665，VRAM 718 MB，空きメモリ 26,483 MB，コミットの空き 14,013 MB．イベントログ 2026-12-15T14:00:53 異常終了 ntdll.dll c0000374: ヒープ破損．長い作業で壊れたメモリ管理，アドイン，メモリ（DIMM）の不安定で起きる．何度も出るならメモリの検査（Windows メモリ診断，MemTest86）をする．イベントログ 2026-12-15T14:00:48 異常終了 KERNELBASE.dll c0000005: アクセス違反（壊れた・解放済みのメモリを触った）
 - 落ちるまで（窓を増やす）: 失敗して止めた: RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304．max_windows 32．最後の段 窓 64 個
 - 落ちるまで（部品を増やす）: 失敗して止めた: AttributeError: 'NoneType' object has no attribute '_FlagAsMethod'．最後の段 部品 64 個 組む
@@ -560,3 +562,4 @@
 - 実行後に直した: graphics_caps の RealView はモデルごとに記録し直した（実行時は大規模アセンブリの結果で上書きされ『使えない』と出ていた．部品では測れている）
 - この実行の落ちるまでの試験は旧版（churn が持ち時間をほぼ使い切り，窓のあと資源が尽きた SOLIDWORKS のまま parts に進み，STEP の書き出しを応答なしとして止めた）．直した版での残りの攻め方は before_stress.json
 - 長い作業（churn）の漏れ: 1 文書ごとに GDI 2 個，カーネルハンドル約 25 個，private 約 0.8 MB が戻らない．2410 文書目（GDI 5948，ハンドル 101236）で ntdll c0000374（ヒープ破損）で落ちた
+- SSD は本番では結果の表示（µ の文字）で止まったので，本番の後に同じ条件（1024 MB，キャッシュを通さない）で測り直した

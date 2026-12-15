@@ -3739,7 +3739,8 @@
   "落ちるまでの試験の時間（180 分）を過ぎたので chain は飛ばした",
   "実行後に直した: graphics_caps の RealView はモデルごとに記録し直した（実行時は大規模アセンブリの結果で上書きされ『使えない』と出ていた．部品では測れている）",
   "この実行の落ちるまでの試験は旧版（churn が持ち時間をほぼ使い切り，窓のあと資源が尽きた SOLIDWORKS のまま parts に進み，STEP の書き出しを応答なしとして止めた）．直した版での残りの攻め方は before_stress.json",
-  "長い作業（churn）の漏れ: 1 文書ごとに GDI 2 個，カーネルハンドル約 25 個，private 約 0.8 MB が戻らない．2410 文書目（GDI 5948，ハンドル 101236）で ntdll c0000374（ヒープ破損）で落ちた"
+  "長い作業（churn）の漏れ: 1 文書ごとに GDI 2 個，カーネルハンドル約 25 個，private 約 0.8 MB が戻らない．2410 文書目（GDI 5948，ハンドル 101236）で ntdll c0000374（ヒープ破損）で落ちた",
+  "SSD は本番では結果の表示（µ の文字）で止まったので，本番の後に同じ条件（1024 MB，キャッシュを通さない）で測り直した"
  ],
  "label": "before",
  "size": "large",
@@ -4565,8 +4566,32 @@
  ],
  "disk": [
   {
+   "drive": "C:",
+   "file_mb": 1024,
+   "seq_write_mbps": 1576,
+   "seq_read_mbps": 2446,
+   "rand4k_read_iops": 10608,
+   "rand4k_read_mbps": 41.4,
+   "rand4k_read_latency_us": 94.3,
+   "rand4k_write_iops": 21396,
+   "rand4k_write_mbps": 83.6,
+   "rand4k_write_latency_us": 46.7,
    "folder": "C:\\Users\\11BIGS~1\\AppData\\Local\\Temp",
-   "error": "'cp932' codec can't encode character '\\xb5' in position 63: illegal multibyte sequence"
+   "note": "本番の後（同じ日）に測り直した"
+  },
+  {
+   "drive": "Z:",
+   "file_mb": 1024,
+   "seq_write_mbps": 497,
+   "seq_read_mbps": 528,
+   "rand4k_read_iops": 9344,
+   "rand4k_read_mbps": 36.5,
+   "rand4k_read_latency_us": 107.0,
+   "rand4k_write_iops": 17637,
+   "rand4k_write_mbps": 68.9,
+   "rand4k_write_latency_us": 56.7,
+   "folder": "Z:\\swbench_disk",
+   "note": "本番の後（同じ日）に測り直した"
   }
  ],
  "progid": "SldWorks.Application.32",

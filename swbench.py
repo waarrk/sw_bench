@@ -120,7 +120,9 @@ def byref_int():
 
 
 def log(msg=""):
-    print(msg, flush=True)
+    """表示できない文字（µ など）がコンソールの文字コード（cp932）に無くても止まらないようにする．"""
+    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+    print(str(msg).encode(enc, "replace").decode(enc), flush=True)
 
 
 class MEMORYSTATUSEX(ctypes.Structure):
