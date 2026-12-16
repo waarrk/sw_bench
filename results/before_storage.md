@@ -159,4 +159,5 @@
 
 ## 注記
 
+- ! この実行（12/15 19:00〜19:49）は，リモートデスクトップを切断したあとの画面の無いセッションで測った．PC の前で人の道（--real）で測り直したのが before_storage_console（結論は同じ: 差 0〜5%）
 - 既定のテンプレート（drw）Z:\11bigstone\CADSystem\01_Solidworks\01_System\01_DocumentTemplate\01_Draw\拾壱図面A3.drwdot が無いので C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2023\templates\図面.DRWDOT を使った

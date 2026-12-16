@@ -9,6 +9,7 @@
  "graphics": {},
  "dialogs": [],
  "notes": [
+  "! この実行（12/15 14:24〜17:25）は，13:50 にリモートデスクトップで入って切断したあとの画面の無いセッションで測った．描画と GPU の値は使えない．PC の前で人の道（--real）で測り直したのが before_stress_console",
   "既定のテンプレート（drw）Z:\\11bigstone\\CADSystem\\01_Solidworks\\01_System\\01_DocumentTemplate\\01_Draw\\拾壱図面A3.drwdot が無いので C:\\ProgramData\\SOLIDWORKS\\SOLIDWORKS 2023\\templates\\図面.DRWDOT を使った",
   "既定のテンプレート（drw）Z:\\11bigstone\\CADSystem\\01_Solidworks\\01_System\\01_DocumentTemplate\\01_Draw\\拾壱図面A3.drwdot が無いので C:\\ProgramData\\SOLIDWORKS\\SOLIDWORKS 2023\\templates\\図面.DRWDOT を使った",
   "SSD は本番では結果の表示（µ の文字）で止まった．before と同じ日に測り直した値を入れた",

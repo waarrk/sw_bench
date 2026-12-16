@@ -555,6 +555,7 @@
 
 ## 注記
 
+- ! 前半（basic，manual）は PC の前で測った．長い作業（churn）は 11:22〜14:01 で，13:50 のリモートデスクトップの切断の 10 分後に落ちた．PC の前で人の道で測り直した before_churn_console は 2080 部品（150 分）まで落ちなかった（前回落ちた 2410 には届いていない）
 - 既定のテンプレート（drw）Z:\11bigstone\CADSystem\01_Solidworks\01_System\01_DocumentTemplate\01_Draw\拾壱図面A3.drwdot が無いので C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2023\templates\図面.DRWDOT を使った
 - 既定のテンプレート（drw）Z:\11bigstone\CADSystem\01_Solidworks\01_System\01_DocumentTemplate\01_Draw\拾壱図面A3.drwdot が無いので C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2023\templates\図面.DRWDOT を使った
 - 既定のテンプレート（drw）Z:\11bigstone\CADSystem\01_Solidworks\01_System\01_DocumentTemplate\01_Draw\拾壱図面A3.drwdot が無いので C:\ProgramData\SOLIDWORKS\SOLIDWORKS 2023\templates\図面.DRWDOT を使った

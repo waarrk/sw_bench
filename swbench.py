@@ -396,6 +396,13 @@ def system_info():
             info["nvidia_smi_full"] = out
     info["python"] = sys.version
     info["remote_session"] = bool(ctypes.windll.user32.GetSystemMetrics(0x1000))   # リモートデスクトップでは実の GPU で描かない
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows") as k:
+            info["gdi_quota"] = winreg.QueryValueEx(k, "GDIProcessHandleQuota")[0]
+            info["user_quota"] = winreg.QueryValueEx(k, "USERProcessHandleQuota")[0]
+    except Exception:
+        pass
     info["details"] = hw_details()
     return info
 
@@ -919,7 +926,9 @@ def diagnose(last, events, vram_total, hung=False):
         elif last.get("avail", 1e9) < 1024:
             out.append(f"空きメモリが {last['avail']:.0f} MB しかなかった．メモリが足りない")
         if last.get("gdi", 0) > 9000:
-            out.append(f"GDI ハンドルが {last['gdi']} 個で，上限 10000 に近かった")
+            out.append(f"GDI ハンドルが {last['gdi']} 個で，1 プロセスの上限（GDIProcessHandleQuota，既定 10000）に当たった．"
+                       "窓・図面・プレビューを開いたままにすると増える．ファイルが壊れたような表示（swFileCriticalDataRepairError）でも原因はこれ．"
+                       "上限は HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows の GDIProcessHandleQuota で上げられる（管理者，最大 65536，再起動）")
         if last.get("user", 0) > 9000:
             out.append(f"USER ハンドルが {last['user']} 個で，上限 10000 に近かった")
         if vram_total and last.get("vram_adapter", 0) > 0.95 * vram_total:
@@ -961,6 +970,113 @@ def main_window_hung(pid):
         return True
     u.EnumWindows(ENUM(each), 0)
     return any(hung)
+
+
+def sw_main_hwnd(pid):
+    """SOLIDWORKS の主な窓（見えている，持ち主の無い，いちばん大きい窓）．"""
+    u = ctypes.windll.user32
+    best = [0, 0]
+    ENUM = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
+
+    class RECT(ctypes.Structure):
+        _fields_ = [("l", ctypes.c_long), ("t", ctypes.c_long), ("r", ctypes.c_long), ("b", ctypes.c_long)]
+
+    def each(h, _):
+        p = ctypes.c_ulong()
+        u.GetWindowThreadProcessId(ctypes.c_void_p(h), ctypes.byref(p))
+        if p.value == pid and u.IsWindowVisible(ctypes.c_void_p(h)) and not u.GetWindow(ctypes.c_void_p(h), 4):
+            rc = RECT()
+            u.GetWindowRect(ctypes.c_void_p(h), ctypes.byref(rc))
+            a = (rc.r - rc.l) * (rc.b - rc.t)
+            if a > best[1]:
+                best[:] = [h, a]
+        return True
+    u.EnumWindows(ENUM(each), 0)
+    return best[0]
+
+
+def display_problem():
+    """画面が実の GPU で描かれていない（リモートデスクトップ・切断・ロック中）なら，その理由．問題なければ None．"""
+    u = ctypes.windll.user32
+    if u.GetSystemMetrics(0x1000):
+        return "リモートデスクトップか切断中"
+    u.OpenInputDesktop.restype = ctypes.c_void_p
+    h = u.OpenInputDesktop(0, False, 0x0001)
+    if not h:
+        return "入力のデスクトップが開けない（ロック中かサインイン画面）"
+    try:
+        buf = ctypes.create_unicode_buffer(256)
+        n = ctypes.c_ulong()
+        u.GetUserObjectInformationW(ctypes.c_void_p(h), 2, buf, ctypes.sizeof(buf), ctypes.byref(n))
+        if buf.value.lower() != "default":
+            return f"入力のデスクトップが {buf.value}（ロック中かサインイン画面）"
+    finally:
+        u.CloseDesktop(ctypes.c_void_p(h))
+    return None
+
+
+def ui_responds(hwnd, ms=200):
+    """窓が ms ミリ秒以内にメッセージに応えるか（人が触って反応するか）．"""
+    r = ctypes.c_size_t()
+    return bool(ctypes.windll.user32.SendMessageTimeoutW(ctypes.c_void_p(hwnd), 0, 0, 0, 0x0002, ms, ctypes.byref(r)))
+
+
+class ScreenGrab:
+    """画面の一部を BitBlt で取り込む（DWM の 1 フレームに 1 回．60 Hz のモニタなら 60 回/秒が上限）．"""
+
+    def __init__(self, box):
+        import win32gui, win32ui
+        self.box = box
+        self.w, self.h = max(1, box[2] - box[0]), max(1, box[3] - box[1])
+        self.hd = win32gui.GetDC(0)
+        self.src = win32ui.CreateDCFromHandle(self.hd)
+        self.mem = self.src.CreateCompatibleDC()
+        self.bmp = win32ui.CreateBitmap()
+        self.bmp.CreateCompatibleBitmap(self.src, self.w, self.h)
+        self.mem.SelectObject(self.bmp)
+
+    def grab(self):
+        import numpy as np
+        self.mem.BitBlt((0, 0), (self.w, self.h), self.src, (self.box[0], self.box[1]), 0x00CC0020)
+        return np.frombuffer(self.bmp.GetBitmapBits(True), dtype=np.uint8)[::16].copy()
+
+    @staticmethod
+    def changed(a, b):
+        import numpy as np
+        return a is not None and b is not None and int(np.count_nonzero(a != b)) > 8
+
+    def close(self):
+        import win32gui
+        try:
+            win32gui.DeleteObject(self.bmp.GetHandle())
+            self.mem.DeleteDC()
+            self.src.DeleteDC()
+            win32gui.ReleaseDC(0, self.hd)
+        except Exception:
+            pass
+
+
+def window_rect(hwnd):
+    import win32gui
+    l, t, r, b = win32gui.GetWindowRect(hwnd)
+    sw, sh = ctypes.windll.user32.GetSystemMetrics(0), ctypes.windll.user32.GetSystemMetrics(1)
+    return max(0, l), max(0, t), min(sw, r), min(sh, b)
+
+
+def bring_front(hwnd):
+    """窓を前に出す（Alt を押して離すと別のプロセスからでも前に出せる）．前に出たか．"""
+    import win32gui
+    u = ctypes.windll.user32
+    if win32gui.GetForegroundWindow() == hwnd:
+        return True
+    try:
+        u.keybd_event(0x12, 0, 0, 0)
+        u.keybd_event(0x12, 0, 2, 0)
+        win32gui.SetForegroundWindow(hwnd)
+    except Exception:
+        pass
+    time.sleep(0.3)
+    return win32gui.GetForegroundWindow() == hwnd
 
 
 class Watch(threading.Thread):
@@ -1167,8 +1283,17 @@ class Heavy:
         w.mkdir(parents=True)
         P = "手作業: "
         log(f"\n■ 手作業（サブアセンブリ {K} 個 x 部品 {S_} 個，トップにサブアセンブリ {K * inst} 個．部品 {K * S_ * inst} 個，合致あり）")
-        src = w / "unit.SLDPRT"
         holder = {}
+        self.measure(P + "大規模アセンブリを組む（合致あり）", lambda: self.build_hier(w, holder))
+        self.close_ours()
+        top = holder["top"]
+        self.manual_rest(w, holder, top, P)
+
+    def build_hier(self, w, holder):
+        """サブアセンブリ K 個 x 部品 S 個をトップに inst 回ずつ入れ，合致で並べたアセンブリを作る．holder に top などを入れる．"""
+        h = HIER[self.args.size]
+        K, S_, inst = h["K"], h["S"], h["inst"]
+        src = w / "unit.SLDPRT"
 
         def make():
             self.busy(True)
@@ -1198,10 +1323,9 @@ class Heavy:
             self.save_as(a, top)
             holder.update(top=top, pn=pn, apn=apn, parts=parts, subs=subs)
             return {"mates": nm, "components": K * S_ * inst, "unique_parts": len(parts), "subassemblies": K}
-        self.measure(P + "大規模アセンブリを組む（合致あり）", make)
-        self.close_ours()
-        top = holder["top"]
+        return make()
 
+    def manual_rest(self, w, holder, top, P):
         def opener(opts, key):
             def f():
                 self.busy(True)
@@ -1490,7 +1614,12 @@ class Heavy:
         order = sorted(score, key=lambda k: -score[k])
         if self.args.attacks:
             order = [a for a in self.args.attacks.split(",") if a in score]
-        return [(k, "，".join(why[k]) or "ほかの攻め方の後に") for k in order]
+        def why_text(xs):
+            cnt = {}
+            for x in xs:
+                cnt[x] = cnt.get(x, 0) + 1
+            return "，".join(f"{x}（{n} 回）" if n > 1 else x for x, n in cnt.items())
+        return [(k, why_text(why[k]) or "ほかの攻め方の後に") for k in order]
 
     # ------------------------------------------------------------ 置き場所（ドライブ）で変わるか
     def store_dirs(self):
@@ -1674,6 +1803,158 @@ class Heavy:
             if d.exists():
                 self.results["notes"].append(f"置き場所の試験のフォルダが消せずに残った: {d}")
 
+    # ------------------------------------------------------------ 近道と人の道
+    def run_realism(self):
+        """同じ処理を，API の近道（画面の更新を止める・ツリーを止める・API で視点を回す）と
+        人が使うときの道（画面とツリーを出したまま・描き終わって窓が応えるまで・マウスで回す）で交互に（ABBA）測る．"""
+        s = self.size
+        w = self.work / "realism"
+        shutil.rmtree(w, ignore_errors=True)
+        w.mkdir(parents=True)
+        R = self.results.setdefault("realism", {"rows": [], "order": []})
+        log("\n■ 近道と人の道（同じ処理を交互に測る）")
+        keep = self.real
+        self.set_real(False)
+        # ---- 準備（測らない）----
+        log("  準備: 部品と大規模アセンブリを作る")
+        part_path = w / "heavy.SLDPRT"
+        self.busy(True)
+        d = self.new_doc(self.tpl["part"], 0, 0, 0)
+        self.quiet(d, True)
+        self.plate(d, 200, 10, s["perf"], s["feat"])
+        self.save_as(d, part_path)
+        self.close_ours()
+        holder = {}
+        self.build_hier(w, holder)
+        self.close_ours()
+        top = holder["top"]
+        a = self.open(top, ASM)
+        cm = a.ConfigurationManager
+        base = cm.ActiveConfiguration.Name
+        comps = list(a.GetComponents(True) or ())
+        M(cm, "AddConfiguration2", "簡略", "", "", 0, "", "", True)
+        for c in comps[::2]:
+            c.SetSuppression2(0)
+        M(a, "EditRebuild3")
+        a.ShowConfiguration2(base)
+        self._save(a)
+        self.close_ours()
+        self.busy(False)
+        apn = holder["apn"]
+        st = {"dim": False, "mate": False}
+        cur = {}
+
+        def model():
+            self.busy(True)
+            d = self.new_doc(self.tpl["part"], 0, 0, 0)
+            self.quiet(d, True)
+            self.plate(d, 200, 10, max(10, s["perf"] // 2), max(20, s["feat"] // 4))
+            cur["new"] = d
+            return {"features": max(20, s["feat"] // 4) + 2}
+
+        def open_top():
+            self.busy(True)
+            cur["a"] = self.open(top, ASM)
+
+        def part_dim():
+            a, part, feat = cur["a"], cur["part"], cur["feat"]
+            st["dim"] = not st["dim"]
+            self.busy(True)
+            self.set_feature_dim(part, feat, 12.0 if st["dim"] else 10.0)
+            M(part, "EditRebuild3")
+            self.activate(a)
+            M(a, "EditRebuild3")
+
+        def mate_dim():
+            a = cur["a"]
+            st["mate"] = not st["mate"]
+            self.busy(True)
+            self.set_feature_dim(a, cur["dm"], 95.0 if st["mate"] else 80.0)
+            M(a, "EditRebuild3")
+
+        def config(name):
+            def f():
+                self.busy(True)
+                cur["a"].ShowConfiguration2(name)
+            return f
+
+        def unmate():
+            a = cur["a"]
+            self.busy(True)
+            ms = self.mates_of(a, "MateCoincident") + self.mates_of(a, "MateDistanceDim")
+            a.ClearSelection2(True)
+            for m in ms:
+                m.Select2(True, 0)
+            a.Extension.DeleteSelection2(0)
+            return {"deleted": len(ms)}
+
+        def remate():
+            a = cur["a"]
+            self.busy(True)
+            n, _ = self.chain(a, list(a.GetComponents(True) or ()), apn, 80.0, axis=1)
+            a.ForceRebuild3(False)
+            return {"mates": n, "errors": self.errors(a)}
+
+        def rebuild():
+            self.busy(True)
+            cur["a"].ForceRebuild3(False)
+
+        def save_all():
+            self.busy(True)
+            self._save(cur["a"])
+
+        def spin(doc):
+            def f():
+                self.busy(False)
+                self.quiet(doc, False)
+                self.activate(doc)
+                self.set_display(doc, "shaded_edges")
+                return self.frames(doc, 60)
+            return f
+
+        order = []
+        for _ in range(max(1, self.args.real_rounds)):
+            order += ["api", "real", "real", "api"]
+        R["order"] = order
+        for rnd, mode in enumerate(order):
+            self.set_real(mode == "real")
+            log(f"\n  ── {rnd + 1}/{len(order)}: {'人の道' if mode == 'real' else 'API の近道'}")
+
+            def run(label, fn):
+                m = self.measure(f"{'人' if mode == 'real' else '近'} {label}", fn, store=False)
+                m.update(label=label, mode=mode, round=rnd)
+                R["rows"].append(m)
+                return m
+            self.close_ours()
+            run(f"部品を作る（{max(20, s['feat'] // 4)} フィーチャ）", model)
+            self.close_ours()
+            run("大規模アセンブリを開く", open_top)
+            a = cur["a"]
+            self.activate(a)
+            part = self.open(holder["parts"][0], PART)
+            cur.update(part=part, feat=self.first_feature_of(part, "Extrusion"))
+            self.activate(a)
+            dm = self.mates_of(a, "MateDistanceDim")
+            if cur["feat"] is not None:
+                run("部品の寸法を変えて再構築", part_dim)
+            if dm:
+                cur["dm"] = dm[0]
+                run("合致の距離を変えて再構築", mate_dim)
+            run("構成を切り替える（簡略）", config("簡略"))
+            run("構成を切り替える（全部）", config(base))
+            run("全再構築（Ctrl+Q）", rebuild)
+            run("トップの合致を全部消す", unmate)
+            run("トップを合致し直す", remate)
+            run("全部を保存", save_all)
+            run("回す（大規模アセンブリ）", spin(a))
+            self.close_ours()
+            p = self.open(part_path, PART)
+            run("回す（部品）", spin(p))
+            self.close_ours()
+        self.set_real(keep)
+        if not self.args.keep:
+            shutil.rmtree(w, ignore_errors=True)
+
     def run_stress(self):
         lim = STRESS[self.args.size]
         plan = self.plan_attacks()
@@ -1729,6 +2010,10 @@ class Heavy:
             else:
                 log(f"  → {out['result']}")
                 if str(out.get("result", "")).startswith("失敗"):
+                    out["diagnosis"] = [d for d in diagnose(watch.last, [], self.vram_total, hung=False)
+                                        if not d.startswith("イベントログに記録が無い")]
+                    for d in out["diagnosis"]:
+                        log(f"    - {d}")
                     self.restart_sw()
                 else:
                     try:
@@ -2020,6 +2305,125 @@ class Bench(Heavy):
         self.pid = None
         self.watch_ = None
         self.label = ""
+        self.real = bool(getattr(args, "real", False))     # 人が使うときの道で測る（画面を止めない・描き終わるまで待つ・マウスで回す）
+
+    # ------------------------------------------------------------ 人が使うときの道
+    def set_real(self, on):
+        """on: 画面の更新・ツリー・アニメーションをユーザーの設定のままにし，時間は画面が描き終わるまでにする．
+        off: API の近道（画面の更新を止め，アニメーションを切る）．"""
+        self.real = on
+        p = self.prefs
+        self.app.CommandInProgress = False
+        self.app.SetUserPreferenceDoubleValue(38, p["anim"] if on else 0.0)
+        self.app.SetUserPreferenceDoubleValue(37, p["mate_anim"] if on else 0.0)
+        self.app.SetUserPreferenceToggle(477, p["normal_to"] if on else False)
+        for d in list(call0(self.app, "GetDocuments") or ()):
+            try:
+                self.quiet(d, False)
+            except Exception:
+                pass
+
+    def main_hwnd(self):
+        h = sw_main_hwnd(self.pid)
+        return h
+
+    def front(self):
+        """SOLIDWORKS を前に出し，カーソルを題名の帯に置く（グラフィックスの上だとハイライトや吹き出しで画面が変わる）．"""
+        h = self.main_hwnd()
+        if not h:
+            return None
+        ok = bring_front(h)
+        l, t, r, b = window_rect(h)
+        ctypes.windll.user32.SetCursorPos((l + r) // 2, t + 8)
+        return h if ok else None
+
+    def visible_wait(self, t0, t_api, quiet=1.0, cap=300.0):
+        """API が戻ったあと，画面が変わらず窓が応える状態が quiet 秒続くまで待つ．人が「終わった」と分かる時刻（t0 から）を返す．"""
+        h = self.main_hwnd()
+        if not h:
+            return t_api, "窓が無い"
+        g = ScreenGrab(window_rect(h))
+        try:
+            last = time.perf_counter()
+            prev = g.grab()
+            while True:
+                time.sleep(0.05)
+                busy = not ui_responds(h, 250)
+                now = time.perf_counter()
+                a = g.grab()
+                if busy or g.changed(a, prev):
+                    last = now
+                prev = a
+                if now - last >= quiet:
+                    return max(t_api, last - t0), None
+                if now - t0 > t_api + cap:
+                    return now - t0, f"{cap:.0f} 秒待っても画面が落ち着かない"
+        finally:
+            g.close()
+
+    def mouse_fps(self, doc, seconds=3.0):
+        """中ボタンでグラフィックスをドラッグして回し，画面に出たフレームを数える（人が見る fps．モニタのリフレッシュが上限）．"""
+        import numpy as np  # noqa: F401
+        self.activate(doc)
+        view = call0(doc, "ActiveView")
+        hv = call0(view, "GetViewHWnd")
+        top = self.front()
+        out = {"frames_via": "mouse"}
+        if not hv or not top:
+            out["mouse_error"] = "SOLIDWORKS を前に出せない"
+            return out
+        l, t, r, b = window_rect(hv)
+        cx, cy = (l + r) // 2, (t + b) // 2
+        import win32gui
+        if win32gui.GetAncestor(win32gui.WindowFromPoint((cx, cy)), 2) != top:
+            out["mouse_error"] = "グラフィックスの上に別の窓がある"
+            return out
+        box = (l + (r - l) // 6, t + (b - t) // 6, r - (r - l) // 6, b - (b - t) // 6)
+        changes, grabs, stop = [], [0], threading.Event()
+
+        def capture():
+            g = ScreenGrab(box)
+            prev = None
+            try:
+                while not stop.is_set():
+                    a = g.grab()
+                    grabs[0] += 1
+                    if g.changed(a, prev):
+                        changes.append(time.perf_counter())
+                    prev = a
+            finally:
+                g.close()
+        th = threading.Thread(target=capture, daemon=True)
+        u = ctypes.windll.user32
+        u.SetCursorPos(cx, cy)
+        time.sleep(0.2)
+        th.start()
+        time.sleep(0.3)
+        ts = time.perf_counter()
+        u.mouse_event(0x20, 0, 0, 0, 0)                       # 中ボタンを押す
+        t0 = time.perf_counter()
+        k = 0
+        try:
+            while time.perf_counter() - t0 < seconds:
+                u.mouse_event(0x1, 4 if (k // 100) % 2 == 0 else -4, 1 if k % 2 else -1, 0, 0)   # 125 Hz のマウス
+                k += 1
+                time.sleep(0.008)
+        finally:
+            t1 = time.perf_counter()
+            u.mouse_event(0x40, 0, 0, 0, 0)                   # 離す
+        time.sleep(0.2)
+        # 離したあと画面が止まるまで（追いつくまで）待つ
+        while time.perf_counter() - (changes[-1] if changes else t1) < 1.0 and time.perf_counter() - t1 < 60:
+            time.sleep(0.05)
+        stop.set()
+        th.join(5)
+        lw, tt, rw, _ = window_rect(top)
+        u.SetCursorPos((lw + rw) // 2, tt + 8)
+        during = [c for c in changes if t0 < c <= t1]
+        out.update(fps=round(len(during) / (t1 - t0), 2), frames=len(during), drag_seconds=round(t1 - t0, 2),
+                   catchup_s=round(max(0.0, (changes[-1] if changes else t1) - t1), 2),
+                   capture_hz=round(grabs[0] / max(time.perf_counter() - ts, 0.01), 1))
+        return out
 
     # ------------------------------------------------------------ 起動
     def connect(self, restart):
@@ -2090,6 +2494,9 @@ class Bench(Heavy):
             elif k != "drw":
                 raise SystemExit(f"SOLIDWORKS の既定のテンプレート（{k}）が無い: {self.tpl[k]}．オプションで既定のテンプレートを設定する")
         self.results["templates"] = dict(self.tpl)
+        self.results["user_prefs"] = dict(self.prefs)
+        if self.real:
+            self.set_real(True)
 
     def restore(self):
         try:
@@ -2113,6 +2520,9 @@ class Bench(Heavy):
                 if other >= 3.0:
                     log(f"    （SOLIDWORKS 以外の CPU が {other:.0f}% のまま始める）")
             d0 = self.watch.count()
+            if self.real:
+                self.front()
+            prob0 = display_problem()
             smp = Sampler(self.pid)
             smp.start()
             time.sleep(0.3)
@@ -2123,10 +2533,25 @@ class Bench(Heavy):
             except Exception as e:
                 ret, err = None, f"{type(e).__name__}: {e}"
             dt = time.perf_counter() - t0
+            api_dt, vis_err = dt, None
+            if self.real and not err and psutil.pid_exists(self.pid) and not (isinstance(ret, dict) and "fps" in ret):
+                try:
+                    dt, vis_err = self.visible_wait(t0, dt)
+                except Exception as e:
+                    vis_err = f"{type(e).__name__}: {e}"
             samples = [s for s in smp.stop() if s["t"] >= t0]
             m = summarize(samples, dt, self.ncpu)
             if isinstance(ret, dict):
                 m.update(ret)
+            m["path"] = "real" if self.real else "api"
+            if self.real:
+                m["api_seconds"] = round(api_dt, 3)
+                if vis_err:
+                    m["visible_error"] = vis_err
+            prob = prob0 or display_problem()
+            if prob:
+                m["display_problem"] = prob
+                log(f"    ! 画面が実の GPU で描かれていない: {prob}")
             if err:
                 m["error"] = err
             if self.watch.count() != d0:
@@ -2153,10 +2578,11 @@ class Bench(Heavy):
         return m
 
     def busy(self, on):
-        """連続した API 呼び出しの間は画面の更新を止める（描画を測るときは止めない）．"""
-        self.app.CommandInProgress = on
+        """連続した API 呼び出しの間は画面の更新を止める（描画を測るときは止めない）．人の道では止めない．"""
+        self.app.CommandInProgress = bool(on) and not self.real
 
     def quiet(self, doc, on):
+        on = bool(on) and not self.real
         try:
             fm = doc.FeatureManager
             fm.EnableFeatureTree = not on
@@ -2183,8 +2609,8 @@ class Bench(Heavy):
         plane.Select2(False, 0)
         sm = doc.SketchManager
         sm.InsertSketch(True)
-        sm.AddToDB = True
-        sm.DisplayWhenAdded = False
+        sm.AddToDB = True                       # 近くの形に吸い付かない（形が毎回同じになる）
+        sm.DisplayWhenAdded = self.real          # 人の道では描きながら作る
         return sm
 
     def extrude_mid(self, doc, depth_mm):
@@ -2250,7 +2676,9 @@ class Bench(Heavy):
 
     # ------------------------------------------------------------ 描画
     def frames(self, doc, n):
-        """視点を回して n コア描き，fps を返す．"""
+        """視点を回して n コア描き，fps を返す．人の道ではマウスで回して画面に出たフレームを数える．"""
+        if self.real:
+            return self.mouse_fps(doc, seconds=min(4.0, max(1.0, n / 20)))
         view = call0(doc, "ActiveView")
         step = 2 * math.pi / max(n, 1)
         for _ in range(5):
@@ -2729,7 +3157,8 @@ def verdict(res):
     # 単体・手作業・落ちるまでの各段をまとめて，VRAM とメモリの最大を見る
     st_steps = [m for a in (res.get("stress") or {}).get("attacks", {}).values() for m in a.get("steps", [])]
     st_steps += [m for r in (res.get("storage") or {}).get("rounds", []) for m in r.values() if isinstance(m, dict)]
-    allm = [m for m in list(tests.values()) + list(g.values()) + st_steps if isinstance(m, dict) and m.get("seconds") is not None]
+    st_steps += list((res.get("realism") or {}).get("rows", []))
+    allm =[m for m in list(tests.values()) + list(g.values()) + st_steps if isinstance(m, dict) and m.get("seconds") is not None]
     peak_vram = max([m.get("vram_adapter", 0) for m in allm] or [0])
     peak_shared = max([m.get("shared_sw", 0) for m in allm] or [0])
     if vt and peak_vram:
@@ -2770,6 +3199,10 @@ def verdict(res):
             parts = [str(a.get("result")), extra, f"最後の段 {last}" if last else ""] + diag[:3]
             lines.append(f"- 落ちるまで（{head}）: " + "．".join(x for x in parts if x))
     lines += storage_lines(res)
+    lines += realism_lines(res)
+    probs = sorted({m.get("display_problem") for m in allm if isinstance(m, dict) and m.get("display_problem")})
+    if probs:
+        lines.append("- ! 画面が実の GPU で描かれていない間に測った処理がある（" + "，".join(probs) + "）．描画と GPU の結果は使えない")
     mem = res["sweeps"].get("memory")
     if mem:
         base_t = res["tests"].get("アセンブリを開く（2 回目）", {}).get("seconds")
@@ -2825,6 +3258,56 @@ def storage_lines(res):
     lines.append("  - 結論: " + ("置き場所でほとんど変わらない（差 5% 未満）．SOLIDWORKS の開く・書き出す時間は SSD の速さで決まっていない"
                                 if worst < 1.05 else
                                 f"置き場所で最大 {worst:.2f} 倍変わる．遅い方のドライブの処理を見る"))
+    return lines
+
+
+def realism_table(res):
+    """{処理: {"api": [m...], "real": [m...]}}（失敗した回は入れない）"""
+    R = res.get("realism") or {}
+    out = {}
+    for m in R.get("rows", []):
+        if m.get("error"):
+            continue
+        out.setdefault(m["label"], {}).setdefault(m["mode"], []).append(m)
+    return out
+
+
+def _med(xs):
+    xs = sorted(x for x in xs if x is not None)
+    return xs[len(xs) // 2] if xs else None
+
+
+def realism_lines(res):
+    tab = realism_table(res)
+    if not tab:
+        return []
+    lines = ["- 近道と人の道（同じ処理を ABBA で交互に．人の道は画面とツリーを出したまま，描き終わって窓が応えるまでの時間．回すのはマウス）:"]
+    worst = []
+    for label, per in tab.items():
+        a, r = per.get("api", []), per.get("real", [])
+        if not a or not r:
+            continue
+        if label.startswith("回す"):
+            fa, fr = _med(m.get("fps") for m in a), _med(m.get("fps") for m in r)
+            cu = _med(m.get("catchup_s") for m in r)
+            lines.append(f"  - {label}: API で回すと {fa} fps，マウスで回して画面に出たのは {fr} fps"
+                         f"（離してから止まるまで {cu} 秒）")
+            continue
+        ta, tr = _med(m["seconds"] for m in a), _med(m["seconds"] for m in r)
+        api_in_real = _med(m.get("api_seconds") for m in r)
+        ratio = tr / ta if ta else float("nan")
+        if ta >= 1.0:
+            worst.append((ratio, label))
+        lines.append(f"  - {label}: 近道 {ta:.1f} 秒 → 人の道 {tr:.1f} 秒（{ratio:.2f} 倍．うち API が戻るまで {api_in_real:.1f} 秒，"
+                     f"GPU {_med(m.get('gpu') for m in r)}%）")
+    if worst:
+        big = [f"{l}（{x:.2f} 倍）" for x, l in sorted(worst, reverse=True) if x >= 1.2]
+        lines.append("  - 結論: " + ("近道の時間は人の道とほぼ同じ（差 20% 未満）．これまでの処理時間はそのまま手作業の目安になる" if not big else
+                                     "近道で測ると短く出る処理がある: " + "，".join(big)
+                                     + "．画面とツリーを描く時間が手作業では足される"))
+    probs = {m.get("display_problem") for m in (res.get("realism") or {}).get("rows", []) if m.get("display_problem")}
+    if probs:
+        lines.append("  - ! 画面が実の GPU で描かれていない回があった: " + "，".join(sorted(probs)))
     return lines
 
 
@@ -2929,6 +3412,30 @@ def report(res, path):
             copies.setdefault(r["folder"], []).append(r.get("copy_seconds"))
         L += ["", "写すのにかかった秒（robocopy /J，SOLIDWORKS を通さない）: "
               + "，".join(f"{Path(d).drive} {v}" for d, v in copies.items())]
+    rt = realism_table(res)
+    if rt:
+        L += ["", "## 近道と人の道", "",
+              "API の近道: 画面の更新（CommandInProgress）とツリーを止め，視点は API で回す（これまでのベンチの測り方）．"
+              "人の道: 画面とツリーを出したまま，API が戻ったあと画面が 1 秒変わらず窓が応えるまでを時間にし，視点はマウスの中ボタンで回して画面に出たフレームを数える．"
+              f"ABBA の順（{' '.join((res['realism'].get('order') or []))}）．アニメーションの設定は {res.get('user_prefs', {})}．", "",
+              "| 処理 | 近道 秒（各回） | 人の道 秒（各回） | 比 | 人の道で API が戻るまで | 人の道 CPU コア / GPU % |",
+              "|---|---:|---:|---:|---:|---|"]
+        for label, per in rt.items():
+            a, r = per.get("api", []), per.get("real", [])
+            if not a or not r:
+                continue
+            if label.startswith("回す"):
+                L.append(f"| {label} | {_med(m.get('fps') for m in a)} fps（{'，'.join(str(m.get('fps')) for m in a)}） | "
+                         f"{_med(m.get('fps') for m in r)} fps（{'，'.join(str(m.get('fps')) for m in r)}） | "
+                         f"追いつくまで {_med(m.get('catchup_s') for m in r)} 秒 | 取り込み {_med(m.get('capture_hz') for m in r)} Hz | "
+                         f"{_med(m.get('cores') for m in r)} / {_med(m.get('gpu') for m in r)} |")
+                continue
+            ta, tr = _med(m["seconds"] for m in a), _med(m["seconds"] for m in r)
+            sa = "，".join("%.1f" % m["seconds"] for m in a)
+            sr = "，".join("%.1f" % m["seconds"] for m in r)
+            L.append(f"| {label} | {ta:.2f}（{sa}） | "
+                     f"{tr:.2f}（{sr}） | {tr / ta if ta else 0:.2f} | "
+                     f"{_med(m.get('api_seconds') for m in r) or 0:.2f} | {_med(m.get('cores') for m in r)} / {_med(m.get('gpu') for m in r)} |")
     st = res.get("stress")
     if st:
         L += ["", "## 落ちるまで", "", "攻めた順: " + " → ".join(f"{k}（{w}）" for k, w in st["plan"]), ""]
@@ -3050,6 +3557,11 @@ def cmd_run(args):
     if total > 30:
         log(f"  ! SOLIDWORKS 以外で合計 {total:.0f}%（1 コア = 100%）使っている．ブラウザ，同期，更新などを止めると測り方が安定する")
     pythoncom.CoInitialize()
+    ctypes.windll.user32.SetProcessDPIAware()                         # 画面の取り込みとマウスの座標を実の画素で
+    prob = display_problem()
+    res["display_problem_at_start"] = prob
+    if prob:
+        log(f"! 画面が実の GPU で描かれていない: {prob}．描画と GPU の結果は使えない（PC の前でサインインしたまま実行する）")
     with Quiet(not args.no_quiet) as q:
         if args.disk_mb:
             dirs = [Path(args.work).parent] + [Path(d) for d in (args.disk or [])]
@@ -3074,12 +3586,13 @@ def cmd_run(args):
         t0 = time.perf_counter()
         suites = [x.strip() for x in args.suite.split(",")]
         if "all" in suites:
-            suites = ["basic", "manual", "storage", "stress"]
+            suites = ["basic", "manual", "realism", "storage", "stress"]
         res["suites"] = suites
         b.work.mkdir(parents=True, exist_ok=True)
         try:
             for suite in suites:
-                fn = {"basic": b.run, "manual": b.run_manual, "storage": b.run_storage, "stress": b.run_stress}[suite]
+                fn = {"basic": b.run, "manual": b.run_manual, "storage": b.run_storage, "stress": b.run_stress,
+                      "realism": b.run_realism}[suite]
                 try:
                     fn()
                 except SWCrashed as e:
@@ -3135,8 +3648,11 @@ def main():
     r.add_argument("--progid", help="SOLIDWORKS の COM 名（版の指定．例 SldWorks.Application.32 = 2024，.33 = 2025）")
     r.add_argument("--keep", action="store_true", help="作ったモデルを消さない")
     r.add_argument("--suite", default="basic,manual",
-                   help="試験の組（basic: 処理ごとと掃引，manual: 大規模アセンブリの手作業，storage: 置き場所（ドライブ）で変わるか，stress: 落ちるまで，all: 全部）．既定 basic,manual")
+                   help="試験の組（basic: 処理ごとと掃引，manual: 大規模アセンブリの手作業，storage: 置き場所（ドライブ）で変わるか，stress: 落ちるまで，realism: API の近道と人の道の差，all: 全部）．既定 basic,manual")
     r.add_argument("--store", action="append", help="置き場所の試験で比べるフォルダ（何度でも．既定は空きが 20 GB 以上のローカルの固定ドライブ全部）")
+    r.add_argument("--real", action="store_true",
+                   help="人が使うときの道で測る（画面の更新とツリーを止めない，描き終わって窓が応えるまでを時間にする，描画はマウスで回して画面に出たフレームを数える）")
+    r.add_argument("--real-rounds", type=int, default=1, help="realism の ABBA の繰り返し（既定 1．近道と人の道を 2 回ずつ）")
     r.add_argument("--store-rounds", type=int, default=2, help="置き場所の試験の ABBA の繰り返し（既定 2．ドライブごとに 4 回）")
     r.add_argument("--stress-minutes", type=float, default=180, help="落ちるまでの試験に使う最長の分（既定 180）")
     r.add_argument("--step-limit", type=float, default=900,

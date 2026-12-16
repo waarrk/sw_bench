@@ -1,0 +1,131 @@
+CPU Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz / RAM 47.9 GB / GPU NVIDIA Quadro K2000, Microsoft Remote Display Adapter
+
+過去 90 日の SOLIDWORKS の異常終了を調べる
+  2026-12-15T14:26:20 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:18 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:16 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:15 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:15 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:15 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:13 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:13 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:13 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:02:59 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:02:57 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:02:55 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:02:53 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:02:53 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:02:53 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+
+ほかの負荷を調べる（3 秒）
+  Code.exe                          22.7%
+  System                             4.6%
+  claude.exe                         2.8%
+  sldBgDwld.exe                      1.8%
+  explorer.exe                       1.4%
+  ! SOLIDWORKS 以外で合計 33%（1 コア = 100%）使っている．ブラウザ，同期，更新などを止めると測り方が安定する
+  電源プランを高パフォーマンスにした（終わったら戻す）
+
+SOLIDWORKS に接続する
+  SOLIDWORKS を再起動する（メモリを空にした状態から測る）
+  起動 4.17 秒
+  SOLIDWORKS 2024（32.5.0，32.5.0.48）C:\PROGRA~1\SOLIDW~1\SOLIDW~4
+
+■ 落ちるまで（攻める順）
+  windows  過去に画面まわりで落ちた（3 回）
+  parts    過去にアセンブリの処理で落ちた
+  step     ほかの攻め方の後に
+  overlap  過去に並列計算（VCOMP140）で落ちた
+  chain    ほかの攻め方の後に
+
+■ 攻める: windows（30 分まで）
+  窓 4 個                           17.47 秒  CPU  1.01 コア  GPU  27.3%  VRAM    954 MB  RAM   1174 MB  [CPU 1 コア]
+  窓 8 個                           28.96 秒  CPU  0.97 コア  GPU  29.2%  VRAM   1269 MB  RAM   1680 MB  [CPU 1 コア]
+  窓 16 個                          34.10 秒  CPU  1.07 コア  GPU  24.9%  VRAM   1882 MB  RAM   2808 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  窓 32 個                          47.26 秒  CPU  1.23 コア  GPU  19.5%  VRAM   1895 MB  RAM   3740 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  窓 64 個                          50.60 秒  CPU  1.37 コア  GPU   2.3%  VRAM   1838 MB  RAM   4767 MB  [CPU 1 コア / VRAM 溢れ]  ! RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304（swFileCriticalDataRepairError（資源が尽きたときにも出る．中身の同じファイルでも出た））
+  → 失敗して止めた: RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304（swFileCriticalDataRepairError（資源が尽きたときにも出る．中身の同じファイルでも出た））
+  資源が尽きたので SOLIDWORKS を閉じて起動し直す
+  SOLIDWORKS を起動し直す
+  起動 4.04 秒
+  SOLIDWORKS 2024（32.5.0，32.5.0.48）C:\PROGRA~1\SOLIDW~1\SOLIDW~4
+
+■ 攻める: parts（37 分まで）
+  部品 64 個 組む                      32.22 秒  CPU  2.14 コア  GPU   1.4%  VRAM   1347 MB  RAM   2928 MB  [CPU 多コア]
+  部品 64 個 開く                      13.15 秒  CPU  1.25 コア  GPU   4.2%  VRAM   1376 MB  RAM   2526 MB  [CPU 1 コア]
+  部品 64 個 全再構築                   154.68 秒  CPU  1.06 コア  GPU   0.1%  VRAM   1345 MB  RAM   3324 MB  [CPU 1 コア]
+  部品 64 個 描画                       5.15 秒  CPU  1.31 コア  GPU  59.9%  VRAM   1337 MB  RAM   3329 MB  [CPU 1 コア]
+  部品 64 個 断面表示にする                 35.87 秒  CPU  1.02 コア  GPU   0.5%  VRAM   1339 MB  RAM   4482 MB  [CPU 1 コア]
+  部品 64 個 断面で描画                    5.12 秒  CPU  1.34 コア  GPU  58.3%  VRAM   1339 MB  RAM   4488 MB  [CPU 1 コア]
+  部品 64 個 断面表示を戻す                  3.76 秒  CPU  1.24 コア  GPU   4.0%  VRAM   1338 MB  RAM   4488 MB  [CPU 1 コア]
+  部品 128 個 組む                     65.53 秒  CPU  2.20 コア  GPU   1.6%  VRAM   1929 MB  RAM   6132 MB  [CPU 多コア / VRAM ほぼ満杯]
+  部品 128 個 開く                     27.49 秒  CPU  1.34 コア  GPU   3.9%  VRAM   1900 MB  RAM   5332 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  部品 128 個 全再構築                  321.56 秒  CPU  1.05 コア  GPU   0.1%  VRAM   1868 MB  RAM   6624 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  部品 128 個 描画                      5.53 秒  CPU  1.24 コア  GPU  58.1%  VRAM   1874 MB  RAM   6634 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  部品 128 個 断面表示にする                71.81 秒  CPU  1.05 コア  GPU   0.5%  VRAM   1899 MB  RAM   8907 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  部品 128 個 断面で描画                   5.60 秒  CPU  1.35 コア  GPU  61.4%  VRAM   1891 MB  RAM   8919 MB  [GPU / VRAM ほぼ満杯]
+  部品 128 個 断面表示を戻す                 7.83 秒  CPU  1.30 コア  GPU   4.0%  VRAM   1882 MB  RAM   8919 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  部品 256 個 組む                    155.76 秒  CPU  2.12 コア  GPU   1.2%  VRAM   1911 MB  RAM  11927 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  部品 256 個 開く                     57.74 秒  CPU  1.41 コア  GPU   2.7%  VRAM   1892 MB  RAM  10458 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  部品 256 個 全再構築                  669.70 秒  CPU  1.05 コア  GPU   0.1%  VRAM   1887 MB  RAM  13501 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  部品 256 個 描画                      5.60 秒  CPU  1.60 コア  GPU  31.2%  VRAM   1869 MB  RAM  13465 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  部品 256 個 断面表示にする               151.74 秒  CPU  1.06 コア  GPU   0.3%  VRAM   1905 MB  RAM  17602 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  部品 256 個 断面で描画                   5.46 秒  CPU  1.83 コア  GPU  33.8%  VRAM   1896 MB  RAM  17621 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  部品 256 個 断面表示を戻す                16.31 秒  CPU  1.50 コア  GPU   2.9%  VRAM   1899 MB  RAM  17621 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  部品 512 個 組む                    349.46 秒  CPU  1.97 コア  GPU   0.6%  VRAM   1919 MB  RAM  22139 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  部品 512 個 開く                     55.39 秒  CPU  1.40 コア  GPU   1.9%  VRAM   1881 MB  RAM  18400 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  部品 512 個 全再構築                    4.14 秒  CPU  3.12 コア  GPU   2.1%  VRAM   1874 MB  RAM  18400 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  部品 512 個 描画                      5.96 秒  CPU  1.53 コア  GPU  33.5%  VRAM   1889 MB  RAM  18482 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  部品 512 個 断面表示にする               335.90 秒  CPU  1.02 コア  GPU   0.3%  VRAM   1904 MB  RAM  25304 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  部品 512 個 断面で描画                   6.79 秒  CPU  1.71 コア  GPU  33.4%  VRAM   1904 MB  RAM  25305 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  部品 512 個 断面表示を戻す                25.47 秒  CPU  1.36 コア  GPU   2.9%  VRAM   1897 MB  RAM  25289 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  → 時間切れ
+
+■ 攻める: step（34 分まで）
+  STEP 用 部品 64 個 組む               63.25 秒  CPU  1.74 コア  GPU   0.4%  VRAM   1421 MB  RAM  16418 MB  [CPU 1 コア]
+  部品 64 個 STEP に書き出す             419.51 秒  CPU  1.01 コア  GPU   0.0%  VRAM   1396 MB  RAM  16730 MB  [CPU 1 コア]
+  部品 64 個 STEP を読み込む             462.45 秒  CPU  0.88 コア  GPU   0.0%  VRAM   1899 MB  RAM  17628 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  部品 64 個 読み込んだ STEP を保存する         2.98 秒  CPU  0.78 コア  GPU   1.9%  VRAM   1886 MB  RAM  18054 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  部品 64 個 読み込んだ STEP を組み込む         4.82 秒  CPU  1.21 コア  GPU   0.3%  VRAM    784 MB  RAM  16141 MB  [CPU 1 コア]
+  STEP 用 部品 128 個 組む             109.17 秒  CPU  1.78 コア  GPU   0.5%  VRAM   1892 MB  RAM  16044 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  部品 128 個 STEP に書き出す            857.26 秒  CPU  1.01 コア  GPU   0.0%  VRAM   1902 MB  RAM  20217 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  部品 128 個 STEP を読み込む           1001.82 秒  CPU  0.89 コア  GPU   0.0%  VRAM   1912 MB  RAM  21075 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  → 1 段が 900 秒を超えたので止めた（部品 128 個 STEP を読み込む 1002 秒）
+
+■ 攻める: overlap（26 分まで）
+  重なる部品 8 個 組む                    12.38 秒  CPU  1.76 コア  GPU   0.5%  VRAM    821 MB  RAM  18153 MB  [CPU 1 コア]
+  重なる部品 8 個 干渉チェック               114.85 秒  CPU  0.99 コア  GPU   0.0%  VRAM    930 MB  RAM  13904 MB  [CPU 1 コア]
+  重なる部品 8 個 質量特性                   0.12 秒  CPU  0.25 コア  GPU   0.0%  VRAM    913 MB  RAM  13904 MB  [待ち]
+  重なる部品 16 個 組む                   16.22 秒  CPU  1.65 コア  GPU   0.6%  VRAM    941 MB  RAM  14023 MB  [CPU 1 コア]
+  重なる部品 16 個 干渉チェック              513.87 秒  CPU  1.00 コア  GPU   0.0%  VRAM   1067 MB  RAM  14113 MB  [CPU 1 コア]
+  重なる部品 16 個 質量特性                  0.17 秒  CPU  0.36 コア  GPU   0.0%  VRAM   1065 MB  RAM  14113 MB  [待ち]
+  重なる部品 32 個 組む                   30.02 秒  CPU  1.66 コア  GPU   0.6%  VRAM   1107 MB  RAM  14237 MB  [CPU 1 コア]
+  重なる部品 32 個 干渉チェック             2111.18 秒  CPU  1.00 コア  GPU   0.0%  VRAM   1218 MB  RAM  14330 MB  [CPU 1 コア]
+  → 1 段が 900 秒を超えたので止めた（重なる部品 32 個 干渉チェック 2111 秒）
+
+■ 攻める: chain（5 分まで）
+  合致の連鎖 25 個 組む（競合あり）             18.92 秒  CPU  1.25 コア  GPU   3.6%  VRAM    858 MB  RAM  14645 MB  [CPU 1 コア]
+  合致の連鎖 25 個 全再構築（競合あり）            1.53 秒  CPU  0.61 コア  GPU   0.2%  VRAM    858 MB  RAM  14604 MB  [CPU 1 コア]
+  合致の連鎖 25 個 競合を消して全再構築            1.42 秒  CPU  0.70 コア  GPU   0.6%  VRAM    875 MB  RAM  14624 MB  [CPU 1 コア]
+  合致の連鎖 50 個 組む（競合あり）             38.66 秒  CPU  1.29 コア  GPU   3.7%  VRAM    930 MB  RAM  14697 MB  [CPU 1 コア]
+  合致の連鎖 50 個 全再構築（競合あり）            2.74 秒  CPU  0.73 コア  GPU   0.1%  VRAM    888 MB  RAM  14634 MB  [CPU 1 コア]
+  合致の連鎖 50 個 競合を消して全再構築            2.57 秒  CPU  0.85 コア  GPU   0.6%  VRAM    906 MB  RAM  14655 MB  [CPU 1 コア]
+  合致の連鎖 100 個 組む（競合あり）            93.45 秒  CPU  1.29 コア  GPU   3.4%  VRAM    924 MB  RAM  14715 MB  [CPU 1 コア]
+  合致の連鎖 100 個 全再構築（競合あり）           5.16 秒  CPU  0.86 コア  GPU   0.1%  VRAM    927 MB  RAM  14683 MB  [CPU 1 コア]
+  合致の連鎖 100 個 競合を消して全再構築           5.48 秒  CPU  0.90 コア  GPU   0.6%  VRAM    939 MB  RAM  14693 MB  [CPU 1 コア]
+  合致の連鎖 200 個 組む（競合あり）           249.13 秒  CPU  1.24 コア  GPU   3.0%  VRAM   1009 MB  RAM  14782 MB  [CPU 1 コア]
+  合致の連鎖 200 個 全再構築（競合あり）          10.66 秒  CPU  0.90 コア  GPU   0.1%  VRAM    963 MB  RAM  14748 MB  [CPU 1 コア]
+  合致の連鎖 200 個 競合を消して全再構築          11.62 秒  CPU  0.99 コア  GPU   0.6%  VRAM    975 MB  RAM  14760 MB  [CPU 1 コア]
+  → 時間切れ
+
+結果: C:\Users\11Bigstone\Desktop\sw_bench\results\before_stress_console.json
+報告: C:\Users\11Bigstone\Desktop\sw_bench\results\before_stress_console.md（全体 9187.4 秒）
+
+■ どの部品が効くか
+- VRAM: 最大 1,929 MB / 2,048 MB（94%）．足りていない．VRAM の多い GPU が効く．共有 GPU メモリを 4,791 MB 使った（VRAM から溢れた分を含む）
+- メモリ: SOLIDWORKS が最大 25,305 MB，空きの最小 11,574 MB / 49,050 MB．足りている
+- 落ちるまで（窓を増やす）: 失敗して止めた: RuntimeError: 開けない: C:\Users\11Bigstone\AppData\Local\Temp\swbench_work\heavy\parts\h_00057.SLDPRT err=4194304（swFileCriticalDataRepairError（資源が尽きたときにも出る．中身の同じファイルでも出た））．max_windows 32．最後の段 窓 64 個
+- 落ちるまで（部品を増やす）: 時間切れ．max_parts 512．最後の段 部品 512 個 断面表示を戻す
+- 落ちるまで（部品の多い STEP）: 1 段が 900 秒を超えたので止めた（部品 128 個 STEP を読み込む 1002 秒）．max_step_parts 64．最後の段 部品 128 個 STEP を読み込む
+- 落ちるまで（重なる部品の干渉）: 1 段が 900 秒を超えたので止めた（重なる部品 32 個 干渉チェック 2111 秒）．max_overlap 16．最後の段 重なる部品 32 個 干渉チェック
+- 落ちるまで（合致の連鎖）: 時間切れ．max_chain 200．最後の段 合致の連鎖 200 個 競合を消して全再構築

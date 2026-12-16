@@ -1,0 +1,167 @@
+CPU Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz / RAM 47.9 GB / GPU NVIDIA Quadro K2000, Microsoft Remote Display Adapter
+
+過去 90 日の SOLIDWORKS の異常終了を調べる
+  2026-12-15T14:26:20 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:18 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:16 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:15 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:15 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:15 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:13 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:13 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:26:13 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:02:59 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:02:57 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:02:55 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:02:53 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:02:53 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+  2026-12-15T14:02:53 GDIObjectLeak                            GDI オブジェクトのリーク．GDI ハンドルが上限（既定 10000）に近づくと描画や窓の作成に失敗して落ちる
+
+ほかの負荷を調べる（3 秒）
+  Code.exe                          11.2%
+  System                             8.2%
+  SshRegister.exe                    2.8%
+  MsMpEng.exe                        2.3%
+  claude.exe                         2.3%
+  電源プランを高パフォーマンスにした（終わったら戻す）
+
+SOLIDWORKS に接続する
+  SOLIDWORKS を再起動する（メモリを空にした状態から測る）
+  起動 4.12 秒
+  SOLIDWORKS 2024（32.5.0，32.5.0.48）C:\PROGRA~1\SOLIDW~1\SOLIDW~4
+
+■ 近道と人の道（同じ処理を交互に測る）
+  準備: 部品と大規模アセンブリを作る
+
+  ── 1/8: API の近道
+  近 部品を作る（50 フィーチャ）               10.98 秒  CPU  1.12 コア  GPU   0.1%  VRAM    689 MB  RAM   3055 MB  [CPU 1 コア]
+  近 大規模アセンブリを開く                   30.05 秒  CPU  1.08 コア  GPU   2.9%  VRAM   1854 MB  RAM   5723 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  近 部品の寸法を変えて再構築                   2.07 秒  CPU  2.60 コア  GPU   0.0%  VRAM   1867 MB  RAM   5911 MB  [CPU 多コア / VRAM ほぼ満杯]
+  近 合致の距離を変えて再構築                   3.39 秒  CPU  2.62 コア  GPU   7.6%  VRAM   1857 MB  RAM   5905 MB  [CPU 多コア / VRAM ほぼ満杯]
+  近 構成を切り替える（簡略）                   4.21 秒  CPU  2.34 コア  GPU   7.8%  VRAM   1863 MB  RAM   5914 MB  [CPU 多コア / VRAM ほぼ満杯]
+  近 構成を切り替える（全部）                   3.68 秒  CPU  1.83 コア  GPU  15.4%  VRAM   1858 MB  RAM   5932 MB  [CPU 多コア / VRAM ほぼ満杯]
+  近 全再構築（Ctrl+Q）                   4.22 秒  CPU  2.34 コア  GPU   7.8%  VRAM   1847 MB  RAM   6010 MB  [CPU 多コア / VRAM ほぼ満杯]
+  近 トップの合致を全部消す                    1.58 秒  CPU  0.78 コア  GPU  17.7%  VRAM   1848 MB  RAM   5957 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  近 トップを合致し直す                     39.69 秒  CPU  1.38 コア  GPU   6.6%  VRAM   1869 MB  RAM   5932 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  近 全部を保存                          6.58 秒  CPU  1.08 コア  GPU   3.4%  VRAM   1868 MB  RAM   7416 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  近 回す（大規模アセンブリ）                  44.66 秒  CPU  2.03 コア  GPU  45.0%  VRAM   1888 MB  RAM   5983 MB  [CPU 多コア / VRAM ほぼ満杯]
+  近 回す（部品）                         1.94 秒  CPU  1.85 コア  GPU  70.5%  VRAM    780 MB  RAM   3384 MB  [GPU]
+
+  ── 2/8: 人の道
+  人 部品を作る（50 フィーチャ）               32.59 秒  CPU  1.39 コア  GPU   8.6%  VRAM    782 MB  RAM   3294 MB  [CPU 1 コア]
+  人 大規模アセンブリを開く                   30.96 秒  CPU  1.07 コア  GPU   3.6%  VRAM   1869 MB  RAM   5818 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  人 部品の寸法を変えて再構築                   6.29 秒  CPU  1.80 コア  GPU   4.4%  VRAM   1864 MB  RAM   5999 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 合致の距離を変えて再構築                   5.23 秒  CPU  1.93 コア  GPU   5.3%  VRAM   1861 MB  RAM   5999 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 構成を切り替える（簡略）                  10.96 秒  CPU  1.52 コア  GPU   4.5%  VRAM   1851 MB  RAM   7007 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 構成を切り替える（全部）                   5.92 秒  CPU  1.43 コア  GPU   7.9%  VRAM   1842 MB  RAM   6997 MB  [CPU 1 コア / VRAM 溢れ]
+  人 全再構築（Ctrl+Q）                   4.47 秒  CPU  1.98 コア  GPU   4.7%  VRAM   1844 MB  RAM   7066 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 トップの合致を全部消す                   34.02 秒  CPU  1.30 コア  GPU   8.4%  VRAM   1848 MB  RAM   7061 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 トップを合致し直す                     84.02 秒  CPU  1.36 コア  GPU   5.8%  VRAM   1848 MB  RAM   7078 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 全部を保存                         11.72 秒  CPU  0.84 コア  GPU   2.6%  VRAM   1857 MB  RAM   8581 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 回す（大規模アセンブリ）                   6.15 秒  CPU  1.32 コア  GPU  25.8%  VRAM   1865 MB  RAM   7182 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  人 回す（部品）                         4.81 秒  CPU  1.34 コア  GPU  59.3%  VRAM    850 MB  RAM   3657 MB  [CPU 1 コア]
+
+  ── 3/8: 人の道
+  人 部品を作る（50 フィーチャ）               48.10 秒  CPU  1.56 コア  GPU   6.2%  VRAM    890 MB  RAM   3741 MB  [CPU 1 コア]
+  人 大規模アセンブリを開く                   30.60 秒  CPU  1.07 コア  GPU   4.0%  VRAM   1838 MB  RAM   6206 MB  [CPU 1 コア]
+  人 部品の寸法を変えて再構築                   6.01 秒  CPU  1.80 コア  GPU   5.5%  VRAM   1868 MB  RAM   6363 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 合致の距離を変えて再構築                   5.46 秒  CPU  1.90 コア  GPU   4.6%  VRAM   1877 MB  RAM   6367 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 構成を切り替える（簡略）                  11.44 秒  CPU  1.56 コア  GPU   4.4%  VRAM   1876 MB  RAM   7125 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 構成を切り替える（全部）                   5.89 秒  CPU  1.53 コア  GPU   7.8%  VRAM   1832 MB  RAM   7125 MB  [CPU 1 コア / VRAM 溢れ]
+  人 全再構築（Ctrl+Q）                   4.04 秒  CPU  2.08 コア  GPU   3.0%  VRAM   1834 MB  RAM   7164 MB  [CPU 多コア / VRAM 溢れ]
+  人 トップの合致を全部消す                   33.88 秒  CPU  1.31 コア  GPU   8.2%  VRAM   1846 MB  RAM   7164 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 トップを合致し直す                     84.22 秒  CPU  1.37 コア  GPU   6.3%  VRAM   1846 MB  RAM   7177 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 全部を保存                         12.34 秒  CPU  0.85 コア  GPU   2.8%  VRAM   1876 MB  RAM   8703 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 回す（大規模アセンブリ）                   6.33 秒  CPU  1.32 コア  GPU  26.2%  VRAM   1876 MB  RAM   7279 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 回す（部品）                         4.89 秒  CPU  1.29 コア  GPU  58.1%  VRAM   1060 MB  RAM   4043 MB  [CPU 1 コア]
+
+  ── 4/8: API の近道
+  近 部品を作る（50 フィーチャ）               11.03 秒  CPU  1.11 コア  GPU   0.1%  VRAM   1006 MB  RAM   3874 MB  [CPU 1 コア]
+  近 大規模アセンブリを開く                   30.02 秒  CPU  1.07 コア  GPU   3.6%  VRAM   1864 MB  RAM   6225 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  近 部品の寸法を変えて再構築                   2.07 秒  CPU  2.63 コア  GPU   0.0%  VRAM   1856 MB  RAM   6353 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  近 合致の距離を変えて再構築                   4.32 秒  CPU  2.52 コア  GPU   7.1%  VRAM   1857 MB  RAM   6376 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  近 構成を切り替える（簡略）                   9.39 秒  CPU  1.72 コア  GPU   5.8%  VRAM   1848 MB  RAM   7103 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  近 構成を切り替える（全部）                   5.24 秒  CPU  1.94 コア  GPU  10.2%  VRAM   1867 MB  RAM   7153 MB  [CPU 多コア / VRAM ほぼ満杯]
+  近 全再構築（Ctrl+Q）                   8.03 秒  CPU  2.43 コア  GPU   4.5%  VRAM   1841 MB  RAM   7184 MB  [CPU 多コア / VRAM 溢れ]
+  近 トップの合致を全部消す                    1.89 秒  CPU  1.11 コア  GPU   6.0%  VRAM   1843 MB  RAM   7188 MB  [CPU 1 コア / VRAM 溢れ]
+  近 トップを合致し直す                     47.13 秒  CPU  1.47 コア  GPU   5.8%  VRAM   1843 MB  RAM   7194 MB  [CPU 1 コア / VRAM 溢れ]
+  近 全部を保存                         12.25 秒  CPU  0.99 コア  GPU   1.8%  VRAM   1849 MB  RAM   8724 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  近 回す（大規模アセンブリ）                  62.66 秒  CPU  1.99 コア  GPU  33.7%  VRAM   1880 MB  RAM   7322 MB  [CPU 多コア / VRAM ほぼ満杯]
+  近 回す（部品）                         1.88 秒  CPU  1.84 コア  GPU  75.2%  VRAM   1298 MB  RAM   4310 MB  [GPU]
+
+  ── 5/8: API の近道
+  近 部品を作る（50 フィーチャ）               11.04 秒  CPU  1.11 コア  GPU   0.1%  VRAM   1244 MB  RAM   4147 MB  [CPU 1 コア]
+  近 大規模アセンブリを開く                   30.70 秒  CPU  1.07 コア  GPU   2.9%  VRAM   1816 MB  RAM   6252 MB  [CPU 1 コア]
+  近 部品の寸法を変えて再構築                   2.11 秒  CPU  2.97 コア  GPU   0.0%  VRAM   1849 MB  RAM   6394 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  近 合致の距離を変えて再構築                   4.27 秒  CPU  2.52 コア  GPU   6.9%  VRAM   1849 MB  RAM   6386 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  近 構成を切り替える（簡略）                   8.69 秒  CPU  1.75 コア  GPU   5.5%  VRAM   1843 MB  RAM   7194 MB  [CPU 1 コア / VRAM 溢れ]
+  近 構成を切り替える（全部）                   5.57 秒  CPU  1.94 コア  GPU  10.7%  VRAM   1843 MB  RAM   7246 MB  [CPU 多コア / VRAM 溢れ]
+  近 全再構築（Ctrl+Q）                   7.95 秒  CPU  2.32 コア  GPU   4.4%  VRAM   1843 MB  RAM   7290 MB  [CPU 多コア / VRAM 溢れ]
+  近 トップの合致を全部消す                    1.90 秒  CPU  1.26 コア  GPU   6.0%  VRAM   1843 MB  RAM   7287 MB  [CPU 1 コア / VRAM 溢れ]
+  近 トップを合致し直す                     46.50 秒  CPU  1.45 コア  GPU   5.7%  VRAM   1847 MB  RAM   7296 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  近 全部を保存                         12.47 秒  CPU  1.02 コア  GPU   1.8%  VRAM   1860 MB  RAM   8839 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  近 回す（大規模アセンブリ）                  64.13 秒  CPU  1.99 コア  GPU  32.4%  VRAM   1883 MB  RAM   7430 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  近 回す（部品）                         1.89 秒  CPU  1.85 コア  GPU  74.2%  VRAM   1463 MB  RAM   4564 MB  [GPU]
+
+  ── 6/8: 人の道
+  人 部品を作る（50 フィーチャ）               33.71 秒  CPU  1.38 コア  GPU   8.4%  VRAM   1469 MB  RAM   4615 MB  [CPU 1 コア]
+  人 大規模アセンブリを開く                   31.25 秒  CPU  1.05 コア  GPU   3.6%  VRAM   1875 MB  RAM   6374 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  人 部品の寸法を変えて再構築                   6.24 秒  CPU  1.79 コア  GPU   4.6%  VRAM   1847 MB  RAM   6507 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 合致の距離を変えて再構築                   5.20 秒  CPU  1.87 コア  GPU   5.3%  VRAM   1852 MB  RAM   6479 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 構成を切り替える（簡略）                  13.46 秒  CPU  1.53 コア  GPU   4.4%  VRAM   1874 MB  RAM   7329 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 構成を切り替える（全部）                   6.90 秒  CPU  1.50 コア  GPU   8.1%  VRAM   1873 MB  RAM   7332 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 全再構築（Ctrl+Q）                   4.07 秒  CPU  2.21 コア  GPU   2.3%  VRAM   1851 MB  RAM   7358 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 トップの合致を全部消す                    6.42 秒  CPU  1.65 コア  GPU  39.8%  VRAM   1859 MB  RAM   7353 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 トップを合致し直す                     82.67 秒  CPU  1.42 コア  GPU   6.0%  VRAM   1859 MB  RAM   7385 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 全部を保存                         12.43 秒  CPU  0.85 コア  GPU   2.8%  VRAM   1884 MB  RAM   8915 MB  [CPU 1 コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  人 回す（大規模アセンブリ）                   6.25 秒  CPU  1.57 コア  GPU  31.1%  VRAM   1884 MB  RAM   7513 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  人 回す（部品）                         4.77 秒  CPU  1.32 コア  GPU  59.3%  VRAM   1610 MB  RAM   4804 MB  [CPU 1 コア]
+
+  ── 7/8: 人の道
+  人 部品を作る（50 フィーチャ）               49.85 秒  CPU  1.58 コア  GPU   6.0%  VRAM   1655 MB  RAM   4903 MB  [CPU 1 コア]
+  人 大規模アセンブリを開く                   31.81 秒  CPU  1.10 コア  GPU   3.8%  VRAM   1863 MB  RAM   6525 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  人 部品の寸法を変えて再構築                   6.39 秒  CPU  1.85 コア  GPU   4.6%  VRAM   1881 MB  RAM   6675 MB  [CPU 多コア / VRAM ほぼ満杯]
+  人 合致の距離を変えて再構築                   5.82 秒  CPU  1.79 コア  GPU   5.2%  VRAM   1881 MB  RAM   6676 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  人 構成を切り替える（簡略）                  13.09 秒  CPU  1.55 コア  GPU   4.1%  VRAM   1883 MB  RAM   7447 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  人 構成を切り替える（全部）                   6.53 秒  CPU  1.54 コア  GPU   7.8%  VRAM   1849 MB  RAM   7454 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  人 全再構築（Ctrl+Q）                   4.13 秒  CPU  2.27 コア  GPU   2.2%  VRAM   1849 MB  RAM   7478 MB  [CPU 多コア / VRAM ほぼ満杯]
+  人 トップの合致を全部消す                   35.34 秒  CPU  1.33 コア  GPU   7.9%  VRAM   1854 MB  RAM   7489 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  人 トップを合致し直す                     84.48 秒  CPU  1.36 コア  GPU   6.3%  VRAM   1857 MB  RAM   7501 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  人 全部を保存                         12.71 秒  CPU  0.85 コア  GPU   2.7%  VRAM   1874 MB  RAM   8994 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  人 回す（大規模アセンブリ）                   6.27 秒  CPU  1.33 コア  GPU  26.5%  VRAM   1886 MB  RAM   7587 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  人 回す（部品）                         4.81 秒  CPU  1.31 コア  GPU  58.1%  VRAM   1662 MB  RAM   5049 MB  [CPU 1 コア]
+
+  ── 8/8: API の近道
+  近 部品を作る（50 フィーチャ）               11.24 秒  CPU  1.10 コア  GPU   0.1%  VRAM   1645 MB  RAM   4900 MB  [CPU 1 コア]
+  近 大規模アセンブリを開く                   31.59 秒  CPU  1.08 コア  GPU   3.2%  VRAM   1854 MB  RAM   6571 MB  [CPU 1 コア / VRAM ほぼ満杯]
+  近 部品の寸法を変えて再構築                   2.11 秒  CPU  2.74 コア  GPU   0.0%  VRAM   1844 MB  RAM   6730 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  近 合致の距離を変えて再構築                   4.46 秒  CPU  2.47 コア  GPU   7.0%  VRAM   1839 MB  RAM   6711 MB  [CPU 多コア / VRAM 溢れ]
+  近 構成を切り替える（簡略）                  10.07 秒  CPU  1.62 コア  GPU   5.5%  VRAM   1832 MB  RAM   7465 MB  [CPU 1 コア / VRAM 溢れ]
+  近 構成を切り替える（全部）                   5.76 秒  CPU  1.94 コア  GPU  11.1%  VRAM   1832 MB  RAM   7524 MB  [CPU 多コア / VRAM 溢れ]
+  近 全再構築（Ctrl+Q）                   8.45 秒  CPU  2.34 コア  GPU   4.4%  VRAM   1835 MB  RAM   7554 MB  [CPU 多コア / VRAM 溢れ]
+  近 トップの合致を全部消す                    2.02 秒  CPU  1.31 コア  GPU  10.6%  VRAM   1832 MB  RAM   7549 MB  [CPU 1 コア / VRAM 溢れ]
+  近 トップを合致し直す                     47.59 秒  CPU  1.50 コア  GPU   5.7%  VRAM   1832 MB  RAM   7558 MB  [CPU 1 コア / VRAM 溢れ]
+  近 全部を保存                         12.66 秒  CPU  1.01 コア  GPU   1.8%  VRAM   1828 MB  RAM   9071 MB  [CPU 1 コア / VRAM 溢れ]
+  近 回す（大規模アセンブリ）                  64.15 秒  CPU  1.99 コア  GPU  33.0%  VRAM   1856 MB  RAM   7677 MB  [CPU 多コア / VRAM ほぼ満杯 / VRAM 溢れ]
+  近 回す（部品）                         1.94 秒  CPU  1.82 コア  GPU  74.5%  VRAM   1864 MB  RAM   5366 MB  [GPU / VRAM ほぼ満杯]
+
+結果: C:\Users\11Bigstone\Desktop\sw_bench\results\before_realism.json
+報告: C:\Users\11Bigstone\Desktop\sw_bench\results\before_realism.md（全体 2565.2 秒）
+
+■ どの部品が効くか
+- VRAM: 最大 1,888 MB / 2,048 MB（92%）．足りていない．VRAM の多い GPU が効く．共有 GPU メモリを 551 MB 使った（VRAM から溢れた分を含む）
+- メモリ: SOLIDWORKS が最大 9,071 MB，空きの最小 27,964 MB / 49,050 MB．足りている
+- 近道と人の道（同じ処理を ABBA で交互に．人の道は画面とツリーを出したまま，描き終わって窓が応えるまでの時間．回すのはマウス）:
+  - 部品を作る（50 フィーチャ）: 近道 11.0 秒 → 人の道 48.1 秒（4.36 倍．うち API が戻るまで 47.5 秒，GPU 8.4%）
+  - 大規模アセンブリを開く: 近道 30.7 秒 → 人の道 31.2 秒（1.02 倍．うち API が戻るまで 31.0 秒，GPU 3.8%）
+  - 部品の寸法を変えて再構築: 近道 2.1 秒 → 人の道 6.3 秒（2.98 倍．うち API が戻るまで 2.2 秒，GPU 4.6%）
+  - 合致の距離を変えて再構築: 近道 4.3 秒 → 人の道 5.5 秒（1.26 倍．うち API が戻るまで 1.6 秒，GPU 5.3%）
+  - 構成を切り替える（簡略）: 近道 9.4 秒 → 人の道 13.1 秒（1.39 倍．うち API が戻るまで 7.2 秒，GPU 4.4%）
+  - 構成を切り替える（全部）: 近道 5.6 秒 → 人の道 6.5 秒（1.17 倍．うち API が戻るまで 0.8 秒，GPU 7.9%）
+  - 全再構築（Ctrl+Q）: 近道 8.0 秒 → 人の道 4.1 秒（0.51 倍．うち API が戻るまで 3.6 秒，GPU 3.0%）
+  - トップの合致を全部消す: 近道 1.9 秒 → 人の道 34.0 秒（17.92 倍．うち API が戻るまで 34.0 秒，GPU 8.4%）
+  - トップを合致し直す: 近道 47.1 秒 → 人の道 84.2 秒（1.79 倍．うち API が戻るまで 83.7 秒，GPU 6.3%）
+  - 全部を保存: 近道 12.5 秒 → 人の道 12.4 秒（1.00 倍．うち API が戻るまで 12.3 秒，GPU 2.8%）
+  - 回す（大規模アセンブリ）: API で回すと 1.03 fps，マウスで回して画面に出たのは 2.33 fps（離してから止まるまで 0.74 秒）
+  - 回す（部品）: API で回すと 35.69 fps，マウスで回して画面に出たのは 58.21 fps（離してから止まるまで 0.06 秒）
+  - 結論: 近道で測ると短く出る処理がある: トップの合致を全部消す（17.92 倍），部品を作る（50 フィーチャ）（4.36 倍），部品の寸法を変えて再構築（2.98 倍），トップを合致し直す（1.79 倍），構成を切り替える（簡略）（1.39 倍），合致の距離を変えて再構築（1.26 倍）．画面とツリーを描く時間が手作業では足される
