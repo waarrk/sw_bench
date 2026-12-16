@@ -5,3 +5,5 @@
 === 2026-12-16T02:09:13 before_stress_console 開始
 === 2026-12-16T04:42:46 before_stress_console 終了 exit=0
 === 2026-12-16T04:42:46 before_churn_console 開始
+=== 2026-12-16T23:18:11 before_churn_long 開始
+=== 2026-12-17T02:16:23 before_churn_long 終了 exit=0
