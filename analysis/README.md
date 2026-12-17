@@ -203,6 +203,26 @@ ntdll.dll c0000374（ヒープ破損）は 5件で，churn の青と同じ落ち
 
 残りの 3件は RADAR 2件と BEX64 1件である．
 
+### 9.1 クラッシュダンプ
+
+Windows が `%LOCALAPPDATA%\CrashDumps` に残した SLDWORKS のダンプ 6本を `analysis/read_dumps.py` で読んだ（結果は `analysis/dumps.json`）．
+記号（PDB）が無いため関数名は分からない．落ちたスレッドのスタックから，読み込んだモジュールの中を指す値を拾い，通ったモジュールを見立てた．
+ヒープ破損（c0000374）は壊れたヒープを解放するときに見つかるため，スタックに出るのは見つけた側で，壊した側とは限らない．
+
+| 日時 | 何をしていたか | 例外 | 落ちた所 | スタックにあるモジュール（落ちた所に近い順） |
+| --- | --- | --- | --- | --- |
+| 12-04 13:09 | 普段の作業 | c0000374 ヒープ破損 | ntdll.dll | mfc140u，SLDWORKS.exe，sldanimateu（アニメーション），user32 |
+| 12-06 19:53 | 普段の作業 | c0000374 ヒープ破損 | ntdll.dll | ucrtbase，mfc140u，sldutu，sldmodu，sldasmu |
+| 12-15 05:10 | ベンチマークの試作 | c0000005 アクセス違反（0 番地を読んだ） | sldasmu.dll | combase（COM），mfc140u，sldasmu，sldutu |
+| 12-15 05:37 | ベンチマークの試作 | c0000005 アクセス違反（モジュールの外を実行） | どのモジュールにも無い番地 | ToolkitProVC141x64U（画面の部品），mfc140u，sldmfcu，sldappu |
+| 12-15 14:00:52 | churn の青，2410部品目 | c0000005 アクセス違反（0x12000 番地を読んだ） | KERNELBASE.dll | user32，sldxtkitu，mfc140u（窓のメッセージの処理） |
+| 12-15 14:01:00 | 同じプロセスの続き | c0000374 ヒープ破損 | ntdll.dll | rpcrt4，oleaut32（COM の引数の解放），sldappu |
+
+- アドイン: 6本とも，起動時に読むアドイン（MiSUMi RAPiD Design，SOLIDWORKS Composer，3DEXPERIENCE Marketplace）の DLL が読み込まれていない．この 6回の異常終了にアドインは関わっていない
+- GPU ドライバ: nvoglv64.dll は 6本とも読み込まれているが，どのスタックにも無い．描画の途中で落ちたのではない
+- churn の青: 先に窓のメッセージの処理で不正な番地を読んで落ち，その 8秒後に COM の呼び出しの後片付けでヒープ破損が見つかった．イベントログの ntdll.dll c0000374 は 2回目の方である．GDI はこのとき 5936個で，上限には届いていない
+- 普段の作業の 2回: churn と同じヒープ破損で，SOLIDWORKS 本体（mfc140u と sld*.dll）の中で見つかっている
+
 ## 10. 制約
 
 - GPU を替えて速くなる量: 交換後の結果が無いため不明
