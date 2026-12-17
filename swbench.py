@@ -21,11 +21,13 @@ CPU と GPU も記録する．終わったら設定を元に戻す．
 from __future__ import annotations
 
 import argparse
+import contextlib
 import ctypes
 import json
 import math
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -956,6 +958,107 @@ def gui_handles(pid):
         k.CloseHandle(ctypes.c_void_p(h))
 
 
+_HANDLE_TYPES = None
+
+
+def _handle_type_names():
+    """カーネルオブジェクトの型の番号 → 名前（NtQueryObject の ObjectTypesInformation）．"""
+    global _HANDLE_TYPES
+    if _HANDLE_TYPES is not None:
+        return _HANDLE_TYPES
+    import struct
+    nt = ctypes.WinDLL("ntdll")
+    nt.NtQueryObject.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_void_p, ctypes.c_ulong, ctypes.POINTER(ctypes.c_ulong)]
+    n = 1 << 16
+    while True:
+        buf = ctypes.create_string_buffer(n)
+        r = ctypes.c_ulong()
+        st = nt.NtQueryObject(None, 3, buf, n, ctypes.byref(r)) & 0xFFFFFFFF
+        if st == 0xC0000004:
+            n *= 2
+            continue
+        if st:
+            raise OSError(f"NtQueryObject 0x{st:08X}")
+        break
+    raw, out, off = buf.raw, {}, 8
+    for _ in range(struct.unpack_from("<I", raw, 0)[0]):
+        ln, mx, _pad, ptr = struct.unpack_from("<HHIQ", raw, off)
+        out[raw[off + 0x5A]] = ctypes.wstring_at(ptr, ln // 2)          # OBJECT_TYPE_INFORMATION.TypeIndex
+        off += 0x68 + ((mx + 7) & ~7)
+    _HANDLE_TYPES = out
+    return out
+
+
+def handle_types(pid):
+    """プロセスの持つカーネルハンドルを型ごとに数える（Sysinternals の handle -s と同じ．管理者でなくてよい）．"""
+    import struct
+    nt = ctypes.WinDLL("ntdll")
+    nt.NtQuerySystemInformation.argtypes = [ctypes.c_ulong, ctypes.c_void_p, ctypes.c_ulong, ctypes.POINTER(ctypes.c_ulong)]
+    n = 1 << 22
+    while True:
+        buf = ctypes.create_string_buffer(n)
+        r = ctypes.c_ulong()
+        st = nt.NtQuerySystemInformation(64, buf, n, ctypes.byref(r)) & 0xFFFFFFFF   # SystemExtendedHandleInformation
+        if st == 0xC0000004:
+            n = max(n * 2, r.value + (1 << 20))
+            continue
+        if st:
+            raise OSError(f"NtQuerySystemInformation 0x{st:08X}")
+        break
+    raw, names, cnt = buf.raw, _handle_type_names(), {}
+    for i in range(struct.unpack_from("<Q", raw, 0)[0]):
+        o = 16 + i * 40                                                 # SYSTEM_HANDLE_TABLE_ENTRY_INFO_EX
+        if struct.unpack_from("<Q", raw, o + 8)[0] == pid:
+            t = struct.unpack_from("<H", raw, o + 30)[0]
+            k = names.get(t, str(t))
+            cnt[k] = cnt.get(k, 0) + 1
+    return dict(sorted(cnt.items(), key=lambda kv: -kv[1]))
+
+
+class RdpFrames:
+    """リモートデスクトップで手元の画面に送ったフレーム（RemoteFX Graphics のカウンタ）．画面の取り込みが効かない RDP でも数えられる．"""
+    NAMES = {"rdp_out_fps": "Output Frames/Second", "rdp_src_fps": "Source Frames/Second",
+             "rdp_skip_server": "Frames Skipped/Second - Insufficient Server Resources",
+             "rdp_skip_network": "Frames Skipped/Second - Insufficient Network Resources",
+             "rdp_skip_client": "Frames Skipped/Second - Insufficient Client Resources"}
+
+    def __init__(self):
+        self.q, self.h, self.vals = None, {}, {k: [] for k in self.NAMES}
+        try:
+            self.q = win32pdh.OpenQuery()
+            for k, c in self.NAMES.items():
+                self.h[k] = win32pdh.AddEnglishCounter(self.q, rf"\RemoteFX Graphics(*)\{c}")
+            win32pdh.CollectQueryData(self.q)
+        except Exception:
+            self.close()
+
+    def sample(self):
+        if not self.q:
+            return
+        try:
+            win32pdh.CollectQueryData(self.q)
+        except Exception:
+            return
+        for k, h in self.h.items():
+            try:
+                items = win32pdh.GetFormattedCounterArray(h, win32pdh.PDH_FMT_DOUBLE)
+                self.vals[k].append(sum(items.values()) if items else 0.0)
+            except Exception:
+                pass
+
+    def result(self):
+        out = {k: round(sum(v) / len(v), 2) for k, v in self.vals.items() if v}
+        return out
+
+    def close(self):
+        if self.q:
+            try:
+                win32pdh.CloseQuery(self.q)
+            except Exception:
+                pass
+        self.q = None
+
+
 def main_window_hung(pid):
     """SOLIDWORKS の窓が応答なしか．"""
     u = ctypes.windll.user32
@@ -993,6 +1096,11 @@ def sw_main_hwnd(pid):
         return True
     u.EnumWindows(ENUM(each), 0)
     return best[0]
+
+
+def u_remote():
+    """リモートデスクトップのセッションか（切断中も含む）．"""
+    return bool(ctypes.windll.user32.GetSystemMetrics(0x1000))
 
 
 def display_problem():
@@ -1546,8 +1654,8 @@ class Heavy:
         measure("読み込んだ STEP を組み込む", insert)
         self.close_ours()
 
-    def _section(self, a, on):
-        """正面の平面で切った断面表示にする（on=False で戻す）．"""
+    def _section(self, a, on, graphics_only=None):
+        """正面の平面で切った断面表示にする（on=False で戻す）．graphics_only でグラフィックスのみの断面を指定する．"""
         self.busy(False)
         self.quiet(a, False)
         self.activate(a)
@@ -1558,6 +1666,8 @@ class Heavy:
             return
         data = call0(mvm, "CreateSectionViewData")
         data.FirstPlane = self.planes3(a)[0]
+        if graphics_only is not None:
+            data.GraphicsOnlySection = bool(graphics_only)
         if not M(mvm, "CreateSectionView", data):
             raise RuntimeError("断面表示にできない")
         M(a, "GraphicsRedraw2")
@@ -1613,7 +1723,9 @@ class Heavy:
             why["windows"].append(f"描画で GPU を {max(g):.0f}% 使った")
         order = sorted(score, key=lambda k: -score[k])
         if self.args.attacks:
-            order = [a for a in self.args.attacks.split(",") if a in score]
+            order = [a.strip() for a in self.args.attacks.split(",") if hasattr(self, "attack_" + a.strip())]
+            for a in order:
+                why.setdefault(a, [])
         def why_text(xs):
             cnt = {}
             for x in xs:
@@ -1913,10 +2025,18 @@ class Heavy:
             return f
 
         order = []
-        for _ in range(max(1, self.args.real_rounds)):
-            order += ["api", "real", "real", "api"]
+        k = max(1, self.args.real_rounds)
+        if self.args.real_order == "blocks":                  # 近道を続けて，あとから人の道を続ける（前の回の影響を見る）
+            order = ["api"] * (2 * k) + ["real"] * (2 * k)
+        else:
+            for _ in range(k):
+                order += ["api", "real", "real", "api"]
         R["order"] = order
+        R["restart_each"] = bool(self.args.restart_each)
         for rnd, mode in enumerate(order):
+            if self.args.restart_each and rnd > 0:
+                self.close_ours()
+                self.restart_sw("回ごとに")
             self.set_real(mode == "real")
             log(f"\n  ── {rnd + 1}/{len(order)}: {'人の道' if mode == 'real' else 'API の近道'}")
 
@@ -1972,7 +2092,7 @@ class Heavy:
             t_k = now + (t_end - now) / (len(plan) - i)
             fn = getattr(self, "attack_" + k)
             log(f"\n■ 攻める: {k}（{(t_k - now) / 60:.0f} 分まで）")
-            self.results["stress"]["attacks"][k] = self.attack(k, fn, lim[k], t_k)
+            self.results["stress"]["attacks"][k] = self.attack(k, fn, lim.get(k, lim.get(k.split("_")[0], 0)), t_k)
 
     def attack(self, name, fn, limit, t_end):
         """fn(watch) を回す．落ちた・止まった・上限・時間切れで終わる．"""
@@ -1989,6 +2109,10 @@ class Heavy:
         except SWCrashed as e:
             out["result"] = "落ちた" if not watch.killed else "応答なしで止めた"
             out["error"] = str(e)
+        except StopIteration:
+            out.setdefault("result", "止めた")
+        except RuntimeError as e:                           # 1 段の失敗（SOLIDWORKS は生きている）
+            out["result"] = f"失敗して止めた: {e}"
         except KeyboardInterrupt:
             out["result"] = "途中で止めた"
             raise
@@ -2057,11 +2181,11 @@ class Heavy:
             raise RuntimeError(f"新しい文書を作れない（資源が尽きた可能性）: {tpl}")
         return d
 
-    def restart_sw(self):
+    def restart_sw(self, why="資源が尽きたので"):
         """生きているが資源の尽きた SOLIDWORKS を閉じて起動し直す（次の攻め方をきれいな状態で始める）．"""
-        log("  資源が尽きたので SOLIDWORKS を閉じて起動し直す")
+        log(f"  {why} SOLIDWORKS を閉じて起動し直す")
         try:
-            M(self.app, "CloseAllDocuments")(True)
+            M(self.app, "CloseAllDocuments", True)
         except Exception:
             pass
         try:
@@ -2116,24 +2240,96 @@ class Heavy:
 
     # 攻め方 1: 長い作業（開く・作る・保存・閉じるの繰り返し）．過去のヒープ破損と GDI リークの再現をねらう
     def attack_churn(self, limit, out, t_end):
-        w = self.work / "churn"
+        self._churn(limit, out, t_end, "full")
+
+    # 攻め方 1b〜1d: churn を分けて，どの操作が溜めるか・GDI と部品数のどちらで落ちるかを見る
+    def attack_churn_reopen(self, limit, out, t_end):
+        """同じ 10 部品を開いて閉じるだけを繰り返す（作らない・保存しない）．"""
+        self._churn(limit, out, t_end, "reopen")
+
+    def attack_churn_create(self, limit, out, t_end):
+        """部品を作って保存せずに閉じるだけを繰り返す（保存しない・開き直さない）．"""
+        self._churn(limit, out, t_end, "create")
+
+    def attack_churn_gdi(self, limit, out, t_end):
+        """重い部品の窓を開いたままにして GDI を先に 3000 個ほど使ってから，ふつうの churn を回す．
+        落ちる部品数が減れば GDI，変わらなければ部品数で決まる．"""
+        self._churn(limit, out, t_end, "gdi")
+
+    def _churn(self, limit, out, t_end, mode):
+        w = self.work / ("churn" if mode == "full" else f"churn_{mode}")
         w.mkdir(parents=True, exist_ok=True)
         t0 = time.perf_counter()
         first = None
+        out["mode"] = mode
+        fixed = []
+        if mode == "reopen":
+            self.busy(True)
+            for i in range(10):
+                d = self.new_doc(self.tpl["part"], 0, 0, 0)
+                self.quiet(d, True)
+                self.plate(d, 60, 8, 3, 2)
+                p = w / f"r_{i:02d}.SLDPRT"
+                self.save_as(d, p)
+                self.app.CloseDoc(call0(d, "GetTitle"))
+                fixed.append(p)
+        if mode == "gdi":
+            g0 = gui_handles(self.pid)[0]
+
+            def pre():
+                self.busy(False)
+                opened = 0
+                for p in self.heavy_parts(40):
+                    d = self.open(p, PART)
+                    self.set_display(d, "shaded_edges")
+                    opened += 1
+                    if gui_handles(self.pid)[0] - g0 >= 3000:
+                        break
+                return {"windows": opened, "gdi_added": gui_handles(self.pid)[0] - g0}
+            m = self.step(out, "GDI を先に使う（重い部品の窓を開いたまま）", pre)
+            out["gdi_before"] = m.get("gdi")
+            out["windows_before"] = m.get("windows")
 
         def batch(i0):
             def f():
                 self.busy(True)
+                t = {"t_create": 0.0, "t_save": 0.0, "t_close": 0.0, "t_reopen": 0.0}
                 for i in range(i0, i0 + 10):
+                    if mode == "reopen":
+                        c = time.perf_counter()
+                        d2 = self.open(fixed[i % 10], PART)
+                        self.app.CloseDoc(call0(d2, "GetTitle"))
+                        t["t_reopen"] += time.perf_counter() - c
+                        continue
+                    c = time.perf_counter()
                     d = self.new_doc(self.tpl["part"], 0, 0, 0)
                     self.quiet(d, True)
                     self.plate(d, 60, 8, 3, 2)
+                    t["t_create"] += time.perf_counter() - c
+                    if mode == "create":
+                        c = time.perf_counter()
+                        self.app.CloseDoc(call0(d, "GetTitle"))
+                        t["t_close"] += time.perf_counter() - c
+                        continue
+                    c = time.perf_counter()
                     self.save_as(d, w / f"c_{i:05d}.SLDPRT")
+                    t["t_save"] += time.perf_counter() - c
+                    c = time.perf_counter()
                     d.ForceRebuild3(False)
                     self.app.CloseDoc(call0(d, "GetTitle"))
+                    t["t_close"] += time.perf_counter() - c
+                    c = time.perf_counter()
                     d2 = self.open(w / f"c_{i:05d}.SLDPRT", PART)
                     self.app.CloseDoc(call0(d2, "GetTitle"))
-                return {"docs": i0 + 10}
+                    t["t_reopen"] += time.perf_counter() - c
+                r = {k: round(v, 2) for k, v in t.items() if v}
+                r["docs"] = i0 + 10
+                if (i0 + 10) % 100 == 0:
+                    try:
+                        r["handle_types"] = handle_types(self.pid)
+                    except Exception as e:
+                        r["handle_types_error"] = str(e)
+                return r
             return f
 
         def one(i0):
@@ -2142,12 +2338,20 @@ class Heavy:
             first = first or m
             m["slowdown"] = round(m["seconds"] / first["seconds"], 2)
         self._loop(range(0, limit, 10), out, t_end, one)
-        st = out["steps"]
+        st = [m for m in out["steps"] if "docs" in m]
         if len(st) >= 2:
             n = st[-1].get("docs", 0) - st[0].get("docs", 0)
             out["leak_mb_per_100"] = round((st[-1].get("ram_private", 0) - st[0].get("ram_private", 0)) / max(n, 1) * 100, 1)
             out["gdi_per_100"] = round(((st[-1].get("gdi") or 0) - (st[0].get("gdi") or 0)) / max(n, 1) * 100, 1)
             out["slowdown"] = st[-1].get("slowdown")
+            out["max_docs"] = st[-1].get("docs")
+            ht = [m for m in st if "handle_types" in m]
+            if len(ht) >= 2:
+                a_, b_ = ht[0]["handle_types"], ht[-1]["handle_types"]
+                dn = ht[-1]["docs"] - ht[0]["docs"]
+                grow = {k: b_.get(k, 0) - a_.get(k, 0) for k in set(a_) | set(b_)}
+                out["handle_growth_per_100"] = {k: round(v / max(dn, 1) * 100, 1)
+                                                for k, v in sorted(grow.items(), key=lambda kv: -kv[1]) if v > 0}
         out["seconds"] = round(time.perf_counter() - t0, 1)
 
     def heavy_parts(self, n):
@@ -2162,7 +2366,9 @@ class Heavy:
 
     # 攻め方 2: 部品の数を倍々に増やしたアセンブリ（メモリとコミット）
     def attack_parts(self, limit, out, t_end):
-        def one(n):
+        self._loop(self.doubling(64, limit), out, t_end, lambda n: self._parts_one(n, out))
+
+    def _parts_one(self, n, out):
             paths = self.heavy_parts(n)
             ap = self.work / "heavy" / f"big_{n}.SLDASM"
             cols = math.ceil(math.sqrt(n))
@@ -2180,6 +2386,11 @@ class Heavy:
             def op():
                 self.busy(True)
                 holder["a"] = self.open(ap, ASM)
+                st = {}
+                for c in holder["a"].GetComponents(True) or ():
+                    k = {0: "suppressed", 1: "lightweight", 2: "resolved", 3: "resolved", 4: "lightweight"}.get(call0(c, "GetSuppression2"), "other")
+                    st[k] = st.get(k, 0) + 1
+                return {"comp_state": st}
             self.step(out, f"部品 {n} 個 開く", op)
             a = holder["a"]
             self.step(out, f"部品 {n} 個 全再構築", lambda: (self.activate(a), a.ForceRebuild3(False)))
@@ -2190,7 +2401,6 @@ class Heavy:
             out["max_parts"] = n
             out["fps_at_max"] = m.get("fps")
             self.close_ours()
-        self._loop(self.doubling(64, limit), out, t_end, one)
 
     # 攻め方 6: 部品の多い STEP の書き出し・読み込み・組み込み
     def attack_step(self, limit, out, t_end):
@@ -2292,6 +2502,249 @@ class Heavy:
         self._loop(self.doubling(25, limit), out, t_end, one)
 
 
+    # ------------------------------------------------------------ 疑問を分ける試験（analysis/QUESTIONS.md）
+    def _heavy_asm(self, n, name, origins=None):
+        """重い部品 n 個のアセンブリを組んで保存し，開いたまま返す．"""
+        paths = self.heavy_parts(n)
+        cols = math.ceil(math.sqrt(n))
+        self.busy(True)
+        a = self.new_doc(self.tpl["asm"], 0, 0, 0)
+        self.quiet(a, True)
+        self.add_many(a, paths, origins or [((i % cols) * 110.0, (i // cols) * 110.0, 0) for i in range(n)])
+        ap = self.work / "heavy" / f"{name}.SLDASM"
+        self.save_as(a, ap)
+        return a, ap
+
+    @contextlib.contextmanager
+    def prefs_set(self, ints=None, toggles=None):
+        """SOLIDWORKS のシステムの設定を一時的に変え，終わったら戻す．"""
+        old_i = {k: self.app.GetUserPreferenceIntegerValue(k) for k in (ints or {})}
+        old_t = {k: self.app.GetUserPreferenceToggle(k) for k in (toggles or {})}
+        try:
+            for k, v in (ints or {}).items():
+                self.app.SetUserPreferenceIntegerValue(k, v)
+            for k, v in (toggles or {}).items():
+                self.app.SetUserPreferenceToggle(k, v)
+            yield {"ints": old_i, "toggles": old_t}
+        finally:
+            for k, v in old_i.items():
+                self.app.SetUserPreferenceIntegerValue(k, v)
+            for k, v in old_t.items():
+                self.app.SetUserPreferenceToggle(k, v)
+
+    def attack_interf(self, limit, out, t_end):
+        """部品 64 個のまま，重なる対の数だけ 0 → 32 に変えて干渉チェックする．干渉しない対が時間に入るかを見る．"""
+        n, cols = 64, 8
+
+        def one(k):
+            pos = [((i % cols) * 110.0, (i // cols) * 110.0, 0.0) for i in range(n)]
+            for j in range(k):
+                x, y, _ = pos[2 * j]
+                pos[2 * j + 1] = (x + 7.0, y + 7.0, 0.0)
+            holder = {}
+
+            def build():
+                holder["a"], _ = self._heavy_asm(n, f"interf_{k}", pos)
+                return {"pairs": k}
+            self.step(out, f"重なる対 {k} / 部品 {n} 個 組む", build)
+            a = holder["a"]
+            for r in range(2):
+                m = self.step(out, f"重なる対 {k} / 部品 {n} 個 干渉チェック {r + 1}",
+                              lambda: dict(self._interference(a), pairs=k))
+            out.setdefault("by_pairs", {})[k] = m["seconds"]
+            self.close_ours()
+        self._loop([0, 4, 8, 16, 32], out, t_end, one)
+
+    def attack_stepopts(self, limit, out, t_end):
+        """STEP の AP203・AP214 で書き出し，3D Interconnect の入切で読み込む（部品 64 個）．
+        AP242 は swStepAP に 242 を入れても AP203 で書き出される（FILE_SCHEMA で確かめた）ので測らない．"""
+        n = 64
+        w = self.work / "stepopts"
+        w.mkdir(parents=True, exist_ok=True)
+        holder = {}
+
+        def build():
+            holder["a"], _ = self._heavy_asm(n, "stepopts")
+        self.step(out, f"部品 {n} 個 組む", build)
+        a = holder["a"]
+        files = {}
+        for ap in (203, 214):
+            with self.prefs_set(ints={75: ap}):                        # swStepAP
+                for r in range(2):
+                    def export(ap=ap, r=r):
+                        self.busy(True)
+                        self.activate(a)
+                        st = w / f"ap{ap}_{r}.step"
+                        e, w_ = byref_int(), byref_int()
+                        if not a.Extension.SaveAs(str(st), 0, 1, NOTHING, e, w_):
+                            raise RuntimeError(f"STEP に書き出せない err={e.value}")
+                        files[ap] = st
+                        head = st.read_bytes()[:4000].decode("latin-1", "replace")
+                        sch = re.search(r"FILE_SCHEMA\s*\(\s*\(\s*'([^']+)'", head)
+                        return {"ap": ap, "step_mb": round(st.stat().st_size / 2**20, 1), "schema": sch.group(1) if sch else None}
+                    self.step(out, f"STEP AP{ap} 書き出す {r + 1}", export)
+        self.close_ours()
+        for ap in (203, 214):
+            for ic in (False, True):
+                with self.prefs_set(toggles={691: ic}):                 # swMultiCAD_Enable3DInterconnect
+                    for r in range(2):
+                        def load(ap=ap, ic=ic):
+                            self.busy(True)
+                            st = files[ap]
+                            e = byref_int()
+                            d = self.app.LoadFile4(str(st), "r", self.app.GetImportFileData(str(st)), e)
+                            if d is None:
+                                raise RuntimeError(f"STEP を読み込めない err={e.value}")
+                            k = len(d.GetComponents(False) or ()) if call0(d, "GetType") == ASM else 1
+                            return {"ap": ap, "interconnect": ic, "components": k}
+                        self.step(out, f"STEP AP{ap} 読み込む（3D Interconnect {'入' if ic else '切'}）{r + 1}", load)
+                        self.close_ours()
+                        for d in list(call0(self.app, "GetDocuments") or ()):   # 読み込んだ文書は作業フォルダの外にできる
+                            try:
+                                self.app.CloseDoc(M(d, "GetTitle"))
+                            except Exception:
+                                pass
+
+    def attack_savesplit(self, limit, out, t_end):
+        """部品 128 個のアセンブリで，何も変えずに保存・部品 1 つを変えて保存・全部書き直すを交互に測る．"""
+        n = 128
+        holder = {}
+
+        def build():
+            a, ap = self._heavy_asm(n, "savesplit")
+            holder.update(a=a, ap=ap)
+        self.step(out, f"部品 {n} 個 組む", build)
+        self.close_ours()
+        a = self.open(holder["ap"], ASM)
+        part = self.open(self.heavy_parts(n)[0], PART)
+        feat = self.first_feature_of(part, "Extrusion")
+        self.activate(a)
+        flip = {"v": False}
+
+        def save(flags_dirty):
+            e, w_ = byref_int(), byref_int()
+            if not a.Save3(1 | 4, e, w_):
+                raise RuntimeError(f"保存に失敗 err={e.value}")
+
+        def nothing():
+            self.busy(True)
+            save(False)
+
+        def one_part():
+            self.busy(True)
+            flip["v"] = not flip["v"]
+            self.set_feature_dim(part, feat, 12.0 if flip["v"] else 10.0)
+            M(part, "EditRebuild3")
+            self.activate(a)
+            M(a, "EditRebuild3")
+            save(True)
+
+        def everything():
+            self.busy(True)
+            docs = self.part_docs_of(a)
+            for md in docs:
+                md.SetSaveFlag()
+            a.SetSaveFlag()
+            save(True)
+            return {"docs_saved": len(docs) + 1}
+        for r in range(3):
+            self.step(out, f"何も変えずに保存 {r + 1}", nothing)
+            if feat is not None:
+                self.step(out, f"部品 1 つを変えて保存 {r + 1}", one_part)
+            self.step(out, f"全部を書き直す {r + 1}", everything)
+        self.close_ours()
+
+    def attack_memreturn(self, limit, out, t_end):
+        """部品 256 個を開いて描いたあと全部閉じ，プライベートメモリが戻るまでを 2 回測る．"""
+        n = 256
+
+        def private():
+            return round(psutil.Process(self.pid).memory_info().private / 2**20)
+        holder = {}
+
+        def build():
+            holder["a"], holder["ap"] = self._heavy_asm(n, "memreturn")
+        self.step(out, f"部品 {n} 個 組む", build)
+        self.close_ours()
+        out["cycles"] = []
+        for r in range(2):
+            cyc = {"before_open": private()}
+
+            def op():
+                self.busy(True)
+                holder["a"] = self.open(holder["ap"], ASM)
+                holder["a"].ForceRebuild3(False)
+            self.step(out, f"開いて全再構築 {r + 1}", op)
+            self.step(out, f"描画 {r + 1}", self._graphics_fn(holder["a"]))
+            cyc["open"] = private()
+
+            def close_wait():
+                M(self.app, "CloseAllDocuments", True)
+                t0 = time.perf_counter()
+                series = {}
+                for t in (0, 5, 15, 30, 60, 120, 300):
+                    while time.perf_counter() - t0 < t:
+                        time.sleep(0.5)
+                    series[t] = private()
+                return {"private_after": series}
+            m = self.step(out, f"全部閉じて戻るまで（300 秒）{r + 1}", close_wait)
+            cyc["after"] = m.get("private_after")
+            out["cycles"].append(cyc)
+
+    def attack_parts_resolved(self, limit, out, t_end):
+        """大規模アセンブリのしきい値を上げて，448・512・1024 個を解決済みで開く（VRAM・コミット）．"""
+        ints = {194: 100000, 474: 100000}                     # swLargeAsmModeThreshold，swLargeAsmModeLargeDesignReviewThreshhold
+        toggles = {166: False}                                # swLargeAsmModeAutoLoadLightweight
+        with self.prefs_set(ints=ints, toggles=toggles) as old:
+            out["prefs_before"] = {str(k): v for k, v in {**old["ints"], **old["toggles"]}.items()}
+            self._loop([448, 512, 1024], out, t_end, lambda n: self._parts_one(n, out))
+
+    def attack_quality(self, limit, out, t_end):
+        """部品 256 個のアセンブリで，全部品のイメージ品質（シェーディングの偏差）を変えて描き，VRAM とフレームレートを見る．"""
+        n = 256
+        holder = {}
+
+        def build():
+            holder["a"], _ = self._heavy_asm(n, "quality")
+        self.step(out, f"部品 {n} 個 組む", build)
+        a = holder["a"]
+        docs = self.part_docs_of(a)
+        dev0 = docs[0].Extension.GetUserPreferenceDouble(32, 0) if docs else 0.0     # swImageQualityShadedDeviation
+        out["deviation_default"] = dev0
+        for f in (4.0, 1.0, 0.25, 0.0625):
+            def apply(f=f):
+                self.busy(True)
+                for d in docs:
+                    ex = d.Extension
+                    ex.SetUserPreferenceInteger(44, 0, 3)                            # swImageQualityShaded = カスタム
+                    ex.SetUserPreferenceDouble(32, 0, dev0 * f)
+                self.activate(a)
+                a.ForceRebuild3(False)
+                M(a, "GraphicsRedraw2")
+                return {"quality_factor": f, "deviation": dev0 * f}
+            self.step(out, f"イメージ品質 偏差 ×{f} にする", apply)
+            m = self.step(out, f"イメージ品質 偏差 ×{f} 描画", self._graphics_fn(a))
+            m["quality_factor"] = f
+        self.close_ours()
+
+    def attack_section_gfx(self, limit, out, t_end):
+        """部品 128 個のアセンブリで，ふつうの断面とグラフィックスのみの断面を比べる（時間・メモリ・共有 GPU メモリ）．"""
+        n = 128
+        holder = {}
+
+        def build():
+            holder["a"], _ = self._heavy_asm(n, "section")
+        self.step(out, f"部品 {n} 個 組む", build)
+        a = holder["a"]
+        for go in (False, True, False, True):
+            tag = "グラフィックスのみ" if go else "ふつう"
+            self.step(out, f"断面（{tag}）にする", lambda go=go: (self._section(a, True, go), {"graphics_only": go})[1])
+            m = self.step(out, f"断面（{tag}）で描画", self._graphics_fn(a))
+            m["graphics_only"] = go
+            self.step(out, f"断面（{tag}）を戻す", lambda: self._section(a, False))
+        self.close_ours()
+
+
 # ======================================================================== SOLIDWORKS
 class Bench(Heavy):
     def __init__(self, args):
@@ -2381,8 +2834,14 @@ class Bench(Heavy):
         box = (l + (r - l) // 6, t + (b - t) // 6, r - (r - l) // 6, b - (b - t) // 6)
         changes, grabs, stop = [], [0], threading.Event()
 
+        cap_err = []
+
         def capture():
-            g = ScreenGrab(box)
+            try:
+                g = ScreenGrab(box)
+            except Exception as e:
+                cap_err.append(f"{type(e).__name__}: {e}")
+                return
             prev = None
             try:
                 while not stop.is_set():
@@ -2391,8 +2850,11 @@ class Bench(Heavy):
                     if g.changed(a, prev):
                         changes.append(time.perf_counter())
                     prev = a
+            except Exception as e:                       # リモートデスクトップを切断すると BitBlt が失敗する
+                cap_err.append(f"{type(e).__name__}: {e}")
             finally:
                 g.close()
+        rdp = RdpFrames() if u_remote() else None
         th = threading.Thread(target=capture, daemon=True)
         u = ctypes.windll.user32
         u.SetCursorPos(cx, cy)
@@ -2407,6 +2869,8 @@ class Bench(Heavy):
             while time.perf_counter() - t0 < seconds:
                 u.mouse_event(0x1, 4 if (k // 100) % 2 == 0 else -4, 1 if k % 2 else -1, 0, 0)   # 125 Hz のマウス
                 k += 1
+                if rdp and k % 62 == 0:
+                    rdp.sample()
                 time.sleep(0.008)
         finally:
             t1 = time.perf_counter()
@@ -2420,9 +2884,14 @@ class Bench(Heavy):
         lw, tt, rw, _ = window_rect(top)
         u.SetCursorPos((lw + rw) // 2, tt + 8)
         during = [c for c in changes if t0 < c <= t1]
-        out.update(fps=round(len(during) / (t1 - t0), 2), frames=len(during), drag_seconds=round(t1 - t0, 2),
+        out.update(fps=round(len(during) / (t1 - t0), 2) if not cap_err else None, frames=len(during), drag_seconds=round(t1 - t0, 2),
                    catchup_s=round(max(0.0, (changes[-1] if changes else t1) - t1), 2),
                    capture_hz=round(grabs[0] / max(time.perf_counter() - ts, 0.01), 1))
+        if cap_err:
+            out["capture_error"] = cap_err[0]
+        if rdp:
+            out.update(rdp.result())                     # 手元の画面に送ったフレーム（RemoteFX）
+            rdp.close()
         return out
 
     # ------------------------------------------------------------ 起動
@@ -2678,7 +3147,7 @@ class Bench(Heavy):
     def frames(self, doc, n):
         """視点を回して n コア描き，fps を返す．人の道ではマウスで回して画面に出たフレームを数える．"""
         if self.real:
-            return self.mouse_fps(doc, seconds=min(4.0, max(1.0, n / 20)))
+            return self.mouse_fps(doc, seconds=self.args.drag_seconds or min(4.0, max(1.0, n / 20)))
         view = call0(doc, "ActiveView")
         step = 2 * math.pi / max(n, 1)
         for _ in range(5):
@@ -3311,6 +3780,20 @@ def realism_lines(res):
     return lines
 
 
+DETAIL_KEYS = ("t_create", "t_save", "t_close", "t_reopen", "pairs", "interferences", "ap", "step_mb", "schema", "interconnect", "components",
+               "docs_saved", "write_mb", "comp_state", "quality_factor", "deviation", "graphics_only", "fps", "windows", "gdi_added",
+               "rdp_out_fps", "rdp_src_fps", "rdp_skip_server", "rdp_skip_network", "rdp_skip_client", "capture_error", "private_after")
+
+
+def step_detail(m):
+    """落ちるまでの試験の段の，攻め方ごとの値（操作ごとの秒，重なる対，AP など）を短く．"""
+    out = [f"{k}={m[k]}" for k in DETAIL_KEYS if m.get(k) not in (None, "", {})]
+    ht = m.get("handle_types")
+    if ht:
+        out.append("handles " + " ".join(f"{k}:{v}" for k, v in list(ht.items())[:6]))
+    return "，".join(out)
+
+
 def report(res, path):
     sysi = res["system"]
     L = [f"# SOLIDWORKS ベンチマーク: {res['label']}", "",
@@ -3451,12 +3934,15 @@ def report(res, path):
                 L.append(f"- 見立て: {d}")
             if a.get("perf_log"):
                 L.append(f"- SOLIDWORKS の記録（SolidWorksPerformance.log の最後）: {a['perf_log']}")
-            L += ["", "| 段 | 秒 | CPU コア | GPU % | VRAM MB | 共有 GPU MB | RAM MB | GDI | USER | 判定 |",
-                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |"]
+            for key in ("handle_growth_per_100", "by_pairs", "cycles", "prefs_before", "gdi_before", "windows_before", "deviation_default", "max_docs"):
+                if key in a:
+                    L.append(f"- {key}: {a[key]}")
+            L += ["", "| 段 | 秒 | CPU コア | GPU % | VRAM MB | 共有 GPU MB | RAM MB | GDI | USER | 判定 | 詳細 |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |"]
             for m in a.get("steps", []):
                 L.append(f"| {m.get('label')} | {m['seconds']:.2f} | {m.get('cores', '')} | {m.get('gpu', '')} | {m.get('vram_adapter', '')} | "
                          f"{m.get('shared_sw', '')} | {m.get('ram_private', '')} | {m.get('gdi', '')} | {m.get('user', '')} | "
-                         f"{m.get('class', '')}{' ⚠' + m['error'][:80] if 'error' in m else ''} |")
+                         f"{m.get('class', '')}{' ⚠' + m['error'][:80] if 'error' in m else ''} | {step_detail(m)} |")
             L += ["", f"1 秒ごとの値: `{a.get('samples_file')}`", ""]
     for c in res.get("crashes", []):
         L += ["", f"## 試験の途中で落ちた（{c['suite']}）", "", f"- {c['error']}"] + [f"- 見立て: {d}" for d in c["diagnosis"]]
@@ -3653,11 +4139,16 @@ def main():
     r.add_argument("--real", action="store_true",
                    help="人が使うときの道で測る（画面の更新とツリーを止めない，描き終わって窓が応えるまでを時間にする，描画はマウスで回して画面に出たフレームを数える）")
     r.add_argument("--real-rounds", type=int, default=1, help="realism の ABBA の繰り返し（既定 1．近道と人の道を 2 回ずつ）")
+    r.add_argument("--real-order", choices=["abba", "blocks"], default="abba",
+                   help="realism の並べ方（abba: 交互，blocks: 近道を全部続けてから人の道を全部続ける）")
+    r.add_argument("--restart-each", action="store_true", help="realism の各回の前に SOLIDWORKS を起動し直す")
+    r.add_argument("--drag-seconds", type=float, default=0, help="人の道でマウスで回す秒数（0 で既定の 1〜4 秒）")
     r.add_argument("--store-rounds", type=int, default=2, help="置き場所の試験の ABBA の繰り返し（既定 2．ドライブごとに 4 回）")
     r.add_argument("--stress-minutes", type=float, default=180, help="落ちるまでの試験に使う最長の分（既定 180）")
     r.add_argument("--step-limit", type=float, default=900,
                    help="落ちるまでの試験で，1 段がこの秒数を超えたらその攻め方をやめて次へ（既定 900）")
-    r.add_argument("--attacks", help="落ちるまでの攻め方と順（churn,parts,step,windows,overlap,chain）．省くと前半の結果で決める")
+    r.add_argument("--attacks", help="落ちるまでの攻め方と順（churn,parts,step,windows,overlap,chain）．省くと前半の結果で決める．"
+                   "疑問を分ける試験: churn_reopen,churn_create,churn_gdi,interf,stepopts,savesplit,memreturn,parts_resolved,quality,section_gfx")
     r.add_argument("--floor-gb", type=float, default=1.0,
                    help="コミットの空きがこれを下回ったら攻めるのを止める（PC ごと止まらないように．0 で止めない．既定 1）")
     r.add_argument("--kill-hung", type=float, default=600, help="応答なしで CPU も使っていない状態がこの秒数続いたら SOLIDWORKS を終わらせる（0 で待ち続ける．既定 600）")
