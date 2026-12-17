@@ -212,6 +212,65 @@ def realism(real):
     save(fig, "realism_ratio")
 
 
+REAL_RUNS = [("before_realism", "At console", BLUE), ("rdp_realism_nonumpy", "Remote 1", ORANGE),
+             ("rdp_realism", "Remote 2", GREEN)]
+
+
+def realism_rounds():
+    """realism の 3 回の実行で，測った順（ABBA の 8 回）に並べた時間．四角は API の近道，丸は人の道．"""
+    panels = [("全再構築（Ctrl+Q）", "Full rebuild", 12), ("全部を保存", "Save all", 16),
+              ("部品を作る（50 フィーチャ）", "Model part, 50 features", 60), ("トップの合致を全部消す", "Delete top-level mates", 50)]
+    fig, axes = plt.subplots(2, 2, figsize=(WIDTH, 4.6), sharex=True, layout="constrained")
+    for ax, (key, title, top) in zip(axes.flat, panels):
+        for label, _, color in REAL_RUNS:
+            rows = [r for r in load(label)["realism"]["rows"] if r["label"] == key]
+            for mode, marker in (("api", "s"), ("real", "o")):
+                pts = [(r["round"] + 1, r["seconds"]) for r in rows if r["mode"] == mode]
+                ax.plot(*zip(*pts), marker, color=color)
+        ax.set_title(title, loc="left", fontsize=9)
+        ax.set_xlim(0.5, 8.5)
+        ax.set_xticks(range(1, 9))
+        ax.set_ylim(0, top)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("Time [s]")
+    for ax in axes[1]:
+        ax.set_xlabel("Measurement order [-]")
+    handles = [Line2D([], [], marker="o", ls="", color=c) for _, _, c in REAL_RUNS]
+    handles += [Line2D([], [], marker=m, ls="", color="black") for m in "so"]
+    fig.legend(handles, [n for _, n, _ in REAL_RUNS] + ["API path", "User path"], loc="outside lower center",
+               ncols=5, columnspacing=1.2, handletextpad=0.2)
+    save(fig, "realism_rounds")
+
+
+def repeatability():
+    """API の近道の時間の比を，同じ順の回どうしで取る．"""
+    api = {}
+    for label, _, _ in REAL_RUNS:
+        for r in load(label)["realism"]["rows"]:
+            if r["mode"] == "api" and r["label"] in REAL_NAMES:
+                api[label, r["label"], r["round"]] = r["seconds"]
+    pc, rdp1, rdp2 = (label for label, _, _ in REAL_RUNS)
+    series = [("Remote 2 over remote 1", rdp2, rdp1, "s", ORANGE, -0.15), ("Remote 1 over console", rdp1, pc, "o", BLUE, 0.15)]
+    fig, ax = plt.subplots(figsize=(WIDTH, 3.0))
+    ranges = {}
+    for name, num, den, marker, color, dy in series:
+        xs, ys = [], []
+        for y, key in enumerate(REAL_NAMES):
+            for rnd in (0, 3, 4, 7):
+                xs.append(api[num, key, rnd] / api[den, key, rnd])
+                ys.append(y + dy)
+        ax.plot(xs, ys, marker, color=color, label=name)
+        ranges[name] = (min(xs), statistics.median(xs), max(xs), sum(0.9 <= x <= 1.1 for x in xs), len(xs))
+    ax.axvline(1, color="black", lw=0.6)
+    ax.set_yticks(range(len(REAL_NAMES)), list(REAL_NAMES.values()))
+    ax.set_ylim(len(REAL_NAMES) - 0.4, -0.6)
+    ax.set_xlim(0, 1.6)
+    ax.set_xlabel("Time ratio [-]")
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1), ncols=2, borderaxespad=0.2)
+    save(fig, "repeatability")
+    return ranges
+
+
 def churn_series(label, samples_name):
     """終わった段（10 部品）ごとの最後の 1 秒値と所要時間．"""
     last = {}
@@ -381,6 +440,9 @@ def main():
     total, count = manual(before)
     storage(load("before_storage_console"))
     realism(load("before_realism"))
+    realism_rounds()
+    for name, r in repeatability().items():
+        print(f"{name}: {r[0]:.2f}〜{r[2]:.2f}，中央値 {r[1]:.2f}，0.9〜1.1 に {r[3]}/{r[4]}")
     ends = churn()
     stress_api = load("before_stress")
     scaling(stress, stress_api)
