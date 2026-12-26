@@ -801,6 +801,12 @@ class DialogWatch(threading.Thread):
                         self.seen[h] = {"title": title, "text": body, "t0": now, "pressed": progress, "progress": progress}
                         if not progress:
                             log(f"  ! ダイアログ: [{title}] {body[:160]}")
+                        # SOLIDWORKS 2026 は 3D Interconnect が入だと STEP の読み込みでテンプレートの選択を出す．
+                        # 一覧が空で OK では進まない．キャンセルすると既定のテンプレートで読み込みが続く
+                        if norm.startswith(("新規 SOLIDWORKS", "New SOLIDWORKS")):
+                            self._u.PostMessageW(ctypes.c_void_p(h), 0x0111, 2, 0)      # WM_COMMAND IDCANCEL
+                            self.seen[h]["pressed"] = True
+                            log("    テンプレートの選択をキャンセルして進めた")
                     rec = self.seen[h]
                     if not rec["pressed"] and now - rec["t0"] > self.auto:
                         r = self._u.SendMessageW(ctypes.c_void_p(h), 0x0400, 0, 0)   # DM_GETDEFID

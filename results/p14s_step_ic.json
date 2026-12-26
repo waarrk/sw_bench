@@ -1,0 +1,2478 @@
+{
+ "tests": {
+  "launch": {
+   "seconds": 3.95,
+   "class": "起動"
+  },
+  "手作業: 大規模アセンブリを組む（合致あり）": {
+   "seconds": 399.885,
+   "cores": 0.98,
+   "cores_peak": 6.98,
+   "core_max": 77.9,
+   "other_cpu": 13.6,
+   "gpu": 1.4,
+   "gpu_peak": 100.0,
+   "gpu_other": 5.9,
+   "vram_sw": 1405,
+   "shared_sw": 106,
+   "vram_adapter": 1124,
+   "ram_ws": 5231,
+   "ram_private": 6557,
+   "avail_min": 15649,
+   "commit_free_min": 11657,
+   "pages_in": 74,
+   "read_mb": 4359.8,
+   "gdi": 1131,
+   "user": 1736,
+   "write_mb": 485.1,
+   "mates": 3240,
+   "components": 2000,
+   "unique_parts": 1000,
+   "subassemblies": 40,
+   "path": "api",
+   "class": "CPU 1 コア / 他の負荷あり"
+  },
+  "手作業: 開く（大規模設計レビュー）": {
+   "seconds": 6.808,
+   "cores": 1.12,
+   "cores_peak": 2.44,
+   "core_max": 89.4,
+   "other_cpu": 14.8,
+   "gpu": 3.2,
+   "gpu_peak": 100.0,
+   "gpu_other": 0.8,
+   "vram_sw": 2900,
+   "shared_sw": 89,
+   "vram_adapter": 2456,
+   "ram_ws": 3218,
+   "ram_private": 6601,
+   "avail_min": 17729,
+   "commit_free_min": 11657,
+   "pages_in": 4,
+   "read_mb": 359.4,
+   "gdi": 1046,
+   "user": 1643,
+   "write_mb": 0.1,
+   "path": "api",
+   "class": "CPU 1 コア / 他の負荷あり"
+  },
+  "手作業: 開く（軽量）": {
+   "seconds": 23.896,
+   "cores": 0.91,
+   "cores_peak": 2.16,
+   "core_max": 74.3,
+   "other_cpu": 6.9,
+   "gpu": 1.4,
+   "gpu_peak": 100.0,
+   "gpu_other": 5.2,
+   "vram_sw": 2900,
+   "shared_sw": 106,
+   "vram_adapter": 2439,
+   "ram_ws": 4177,
+   "ram_private": 7707,
+   "avail_min": 16870,
+   "commit_free_min": 10694,
+   "pages_in": 103,
+   "read_mb": 796.0,
+   "gdi": 1029,
+   "user": 1656,
+   "write_mb": 12.3,
+   "path": "api",
+   "dialog": true,
+   "class": "CPU 1 コア"
+  },
+  "手作業: 軽量を解除する（全部を解決）": {
+   "seconds": 33.77,
+   "cores": 0.85,
+   "cores_peak": 1.33,
+   "core_max": 70.5,
+   "other_cpu": 6.7,
+   "gpu": 0.0,
+   "gpu_peak": 0.0,
+   "gpu_other": 0.3,
+   "vram_sw": 2917,
+   "shared_sw": 57,
+   "vram_adapter": 2413,
+   "ram_ws": 5907,
+   "ram_private": 9296,
+   "avail_min": 15014,
+   "commit_free_min": 9061,
+   "pages_in": 1232,
+   "read_mb": 901.2,
+   "gdi": 1021,
+   "user": 1639,
+   "write_mb": 13.2,
+   "ret": 0,
+   "path": "api",
+   "class": "CPU 1 コア"
+  },
+  "手作業: 開く（解決済み）": {
+   "seconds": 26.904,
+   "cores": 0.99,
+   "cores_peak": 2.16,
+   "core_max": 73.7,
+   "other_cpu": 6.3,
+   "gpu": 1.3,
+   "gpu_peak": 100.0,
+   "gpu_other": 4.6,
+   "vram_sw": 2969,
+   "shared_sw": 145,
+   "vram_adapter": 2456,
+   "ram_ws": 4481,
+   "ram_private": 8137,
+   "avail_min": 16546,
+   "commit_free_min": 10297,
+   "pages_in": 53,
+   "read_mb": 797.6,
+   "gdi": 1035,
+   "user": 1660,
+   "write_mb": 12.3,
+   "path": "api",
+   "dialog": true,
+   "class": "CPU 1 コア"
+  },
+  "手作業: 全再構築（Ctrl+Q）": {
+   "seconds": 0.254,
+   "cores": 0.77,
+   "cores_peak": 1.16,
+   "core_max": 76.2,
+   "other_cpu": 2.4,
+   "gpu": 0.0,
+   "gpu_peak": 0.0,
+   "gpu_other": 2.7,
+   "vram_sw": 2982,
+   "shared_sw": 53,
+   "vram_adapter": 2433,
+   "ram_ws": 4467,
+   "ram_private": 7929,
+   "avail_min": 16648,
+   "commit_free_min": 10515,
+   "pages_in": 0,
+   "read_mb": 1.5,
+   "gdi": 1017,
+   "user": 1640,
+   "write_mb": 0.0,
+   "path": "api",
+   "class": "CPU 1 コア"
+  },
+  "手作業: 部品の寸法を変えて再構築": {
+   "seconds": 4.585,
+   "cores": 1.11,
+   "cores_peak": 1.58,
+   "core_max": 78.7,
+   "other_cpu": 8.4,
+   "gpu": 3.1,
+   "gpu_peak": 69.2,
+   "gpu_other": 4.2,
+   "vram_sw": 3437,
+   "shared_sw": 123,
+   "vram_adapter": 2844,
+   "ram_ws": 4540,
+   "ram_private": 8707,
+   "avail_min": 16595,
+   "commit_free_min": 9714,
+   "pages_in": 2,
+   "read_mb": 17.8,
+   "gdi": 1228,
+   "user": 1786,
+   "write_mb": 0.0,
+   "path": "api",
+   "class": "CPU 1 コア"
+  },
+  "手作業: 合致の距離を変えて再構築": {
+   "seconds": 0.427,
+   "cores": 0.8,
+   "cores_peak": 1.15,
+   "core_max": 59.0,
+   "other_cpu": 3.4,
+   "gpu": 0.0,
+   "gpu_peak": 0.0,
+   "gpu_other": 3.4,
+   "vram_sw": 3376,
+   "shared_sw": 123,
+   "vram_adapter": 2784,
+   "ram_ws": 4549,
+   "ram_private": 8706,
+   "avail_min": 16600,
+   "commit_free_min": 9706,
+   "pages_in": 19,
+   "read_mb": 1.9,
+   "gdi": 1227,
+   "user": 1781,
+   "write_mb": 0.0,
+   "path": "api",
+   "class": "CPU 1 コア"
+  },
+  "手作業: 合致の競合を作る（10 個）": {
+   "seconds": 1.795,
+   "cores": 1.02,
+   "cores_peak": 1.33,
+   "core_max": 67.2,
+   "other_cpu": 3.4,
+   "gpu": 4.2,
+   "gpu_peak": 14.7,
+   "gpu_other": 8.7,
+   "vram_sw": 3382,
+   "shared_sw": 123,
+   "vram_adapter": 2789,
+   "ram_ws": 4569,
+   "ram_private": 8696,
+   "avail_min": 16809,
+   "commit_free_min": 9895,
+   "pages_in": 44,
+   "read_mb": 5.3,
+   "gdi": 1234,
+   "user": 1782,
+   "write_mb": 0.0,
+   "conflicts": 10,
+   "path": "api",
+   "class": "CPU 1 コア"
+  },
+  "手作業: 競合のまま全再構築": {
+   "seconds": 0.775,
+   "cores": 0.96,
+   "cores_peak": 1.15,
+   "core_max": 89.0,
+   "other_cpu": 16.7,
+   "gpu": 0.0,
+   "gpu_peak": 0.0,
+   "gpu_other": 0.6,
+   "vram_sw": 3367,
+   "shared_sw": 123,
+   "vram_adapter": 2774,
+   "ram_ws": 4569,
+   "ram_private": 8696,
+   "avail_min": 16755,
+   "commit_free_min": 9856,
+   "pages_in": 0,
+   "read_mb": 2.8,
+   "gdi": 1230,
+   "user": 1782,
+   "write_mb": 0.0,
+   "errors": 45,
+   "path": "api",
+   "class": "CPU 1 コア / 他の負荷あり"
+  },
+  "手作業: 競合を消して全再構築（解決）": {
+   "seconds": 1.046,
+   "cores": 0.93,
+   "cores_peak": 1.33,
+   "core_max": 67.0,
+   "other_cpu": 2.2,
+   "gpu": 8.1,
+   "gpu_peak": 34.9,
+   "gpu_other": 3.4,
+   "vram_sw": 3379,
+   "shared_sw": 123,
+   "vram_adapter": 2786,
+   "ram_ws": 4572,
+   "ram_private": 8707,
+   "avail_min": 16798,
+   "commit_free_min": 9889,
+   "pages_in": 0,
+   "read_mb": 3.5,
+   "gdi": 1230,
+   "user": 1781,
+   "write_mb": 0.0,
+   "errors": 38,
+   "path": "api",
+   "class": "CPU 1 コア"
+  },
+  "手作業: 構成を作り半分を抑制する": {
+   "seconds": 5.51,
+   "cores": 1.88,
+   "cores_peak": 6.16,
+   "core_max": 73.1,
+   "other_cpu": 4.6,
+   "gpu": 1.7,
+   "gpu_peak": 21.5,
+   "gpu_other": 1.7,
+   "vram_sw": 3417,
+   "shared_sw": 123,
+   "vram_adapter": 2822,
+   "ram_ws": 4575,
+   "ram_private": 8799,
+   "avail_min": 16744,
+   "commit_free_min": 9800,
+   "pages_in": 0,
+   "read_mb": 16.3,
+   "gdi": 1232,
+   "user": 1783,
+   "write_mb": 0.0,
+   "path": "api",
+   "class": "CPU 多コア"
+  },
+  "手作業: 構成を切り替える（全部）": {
+   "seconds": 2.256,
+   "cores": 1.19,
+   "cores_peak": 1.66,
+   "core_max": 82.1,
+   "other_cpu": 5.8,
+   "gpu": 3.3,
+   "gpu_peak": 12.6,
+   "gpu_other": 1.2,
+   "vram_sw": 3335,
+   "shared_sw": 118,
+   "vram_adapter": 2740,
+   "ram_ws": 4572,
+   "ram_private": 8918,
+   "avail_min": 16784,
+   "commit_free_min": 9686,
+   "pages_in": 0,
+   "read_mb": 6.9,
+   "gdi": 1232,
+   "user": 1782,
+   "write_mb": 0.0,
+   "path": "api",
+   "class": "CPU 1 コア"
+  },
+  "手作業: 構成を切り替える（簡略）": {
+   "seconds": 2.216,
+   "cores": 1.23,
+   "cores_peak": 1.85,
+   "core_max": 75.0,
+   "other_cpu": 3.4,
+   "gpu": 2.6,
+   "gpu_peak": 4.3,
+   "gpu_other": 1.2,
+   "vram_sw": 3398,
+   "shared_sw": 118,
+   "vram_adapter": 2803,
+   "ram_ws": 4574,
+   "ram_private": 8802,
+   "avail_min": 16780,
+   "commit_free_min": 9771,
+   "pages_in": 0,
+   "read_mb": 6.9,
+   "gdi": 1232,
+   "user": 1784,
+   "write_mb": 0.0,
+   "path": "api",
+   "class": "CPU 1 コア"
+  },
+  "手作業: 構成を切り替える（全部に戻す）": {
+   "seconds": 1.241,
+   "cores": 1.25,
+   "cores_peak": 1.83,
+   "core_max": 72.2,
+   "other_cpu": 1.3,
+   "gpu": 3.2,
+   "gpu_peak": 4.5,
+   "gpu_other": 1.5,
+   "vram_sw": 3335,
+   "shared_sw": 118,
+   "vram_adapter": 2740,
+   "ram_ws": 4575,
+   "ram_private": 8921,
+   "avail_min": 16794,
+   "commit_free_min": 9684,
+   "pages_in": 0,
+   "read_mb": 4.1,
+   "gdi": 1230,
+   "user": 1783,
+   "write_mb": 0.0,
+   "path": "api",
+   "class": "CPU 1 コア"
+  },
+  "手作業: 形を大きく変える（1 部品の穴をなくし厚くする）": {
+   "seconds": 1.483,
+   "cores": 0.95,
+   "cores_peak": 1.5,
+   "core_max": 65.2,
+   "other_cpu": 4.5,
+   "gpu": 2.0,
+   "gpu_peak": 30.1,
+   "gpu_other": 1.6,
+   "vram_sw": 3335,
+   "shared_sw": 118,
+   "vram_adapter": 2740,
+   "ram_ws": 4579,
+   "ram_private": 8700,
+   "avail_min": 16726,
+   "commit_free_min": 9780,
+   "pages_in": 1,
+   "read_mb": 5.3,
+   "gdi": 1229,
+   "user": 1783,
+   "write_mb": 0.0,
+   "parts": 1,
+   "errors": 38,
+   "path": "api",
+   "class": "CPU 1 コア"
+  },
+  "手作業: 形を戻す": {
+   "seconds": 1.323,
+   "cores": 0.99,
+   "cores_peak": 1.33,
+   "core_max": 67.6,
+   "other_cpu": 2.3,
+   "gpu": 7.8,
+   "gpu_peak": 100.0,
+   "gpu_other": 2.1,
+   "vram_sw": 3335,
+   "shared_sw": 118,
+   "vram_adapter": 2740,
+   "ram_ws": 4582,
+   "ram_private": 8703,
+   "avail_min": 16752,
+   "commit_free_min": 9848,
+   "pages_in": 0,
+   "read_mb": 4.4,
+   "gdi": 1229,
+   "user": 1783,
+   "write_mb": 0.0,
+   "parts": 1,
+   "errors": 38,
+   "path": "api",
+   "class": "CPU 1 コア"
+  },
+  "手作業: トップの合致を全部消す": {
+   "seconds": 1.22,
+   "cores": 0.83,
+   "cores_peak": 1.16,
+   "core_max": 85.1,
+   "other_cpu": 13.2,
+   "gpu": 1.3,
+   "gpu_peak": 13.4,
+   "gpu_other": 2.2,
+   "vram_sw": 3335,
+   "shared_sw": 122,
+   "vram_adapter": 2740,
+   "ram_ws": 4588,
+   "ram_private": 8708,
+   "avail_min": 16727,
+   "commit_free_min": 9823,
+   "pages_in": 3,
+   "read_mb": 4.4,
+   "gdi": 1229,
+   "user": 1784,
+   "write_mb": 0.0,
+   "deleted": 249,
+   "path": "api",
+   "class": "CPU 1 コア / 他の負荷あり"
+  },
+  "手作業: トップを合致し直す": {
+   "seconds": 31.803,
+   "cores": 0.99,
+   "cores_peak": 1.34,
+   "core_max": 70.2,
+   "other_cpu": 6.6,
+   "gpu": 6.9,
+   "gpu_peak": 17.9,
+   "gpu_other": 12.3,
+   "vram_sw": 3343,
+   "shared_sw": 125,
+   "vram_adapter": 2751,
+   "ram_ws": 4605,
+   "ram_private": 8734,
+   "avail_min": 16700,
+   "commit_free_min": 9790,
+   "pages_in": 9,
+   "read_mb": 91.4,
+   "gdi": 1244,
+   "user": 1785,
+   "write_mb": 0.0,
+   "mates": 240,
+   "errors": 0,
+   "path": "api",
+   "class": "CPU 1 コア / 他の負荷あり"
+  },
+  "手作業: 構成部品を差し替える（合致を付け直す）": {
+   "seconds": 1.561,
+   "cores": 0.99,
+   "cores_peak": 1.42,
+   "core_max": 79.6,
+   "other_cpu": 13.9,
+   "gpu": 0.0,
+   "gpu_peak": 0.0,
+   "gpu_other": 3.5,
+   "vram_sw": 3343,
+   "shared_sw": 124,
+   "vram_adapter": 2751,
+   "ram_ws": 4622,
+   "ram_private": 8749,
+   "avail_min": 16720,
+   "commit_free_min": 9801,
+   "pages_in": 13,
+   "read_mb": 10.4,
+   "gdi": 1234,
+   "user": 1783,
+   "write_mb": 0.0,
+   "ok": true,
+   "errors": 0,
+   "path": "api",
+   "class": "CPU 1 コア / 他の負荷あり"
+  },
+  "手作業: 断面表示にする": {
+   "seconds": 149.134,
+   "cores": 1.85,
+   "cores_peak": 7.67,
+   "core_max": 77.3,
+   "other_cpu": 5.5,
+   "gpu": 0.1,
+   "gpu_peak": 19.6,
+   "gpu_other": 0.0,
+   "vram_sw": 4443,
+   "shared_sw": 129,
+   "vram_adapter": 3836,
+   "ram_ws": 14316,
+   "ram_private": 18208,
+   "avail_min": 7370,
+   "commit_free_min": 461,
+   "pages_in": 2635,
+   "read_mb": 6.6,
+   "gdi": 1235,
+   "user": 1784,
+   "write_mb": 0.0,
+   "path": "api",
+   "class": "CPU 多コア / VRAM ほぼ満杯 / メモリ不足"
+  },
+  "手作業: 断面で描画": {
+   "seconds": 6.572,
+   "cores": 1.16,
+   "cores_peak": 2.16,
+   "core_max": 65.8,
+   "other_cpu": 5.4,
+   "gpu": 74.5,
+   "gpu_peak": 100.0,
+   "gpu_other": 4.6,
+   "vram_sw": 4470,
+   "shared_sw": 144,
+   "vram_adapter": 3863,
+   "ram_ws": 14422,
+   "ram_private": 18313,
+   "avail_min": 7239,
+   "commit_free_min": 546,
+   "pages_in": 2530,
+   "read_mb": 0.0,
+   "gdi": 1243,
+   "user": 1777,
+   "write_mb": 0.0,
+   "fps": 11.71,
+   "frames": 60,
+   "path": "api",
+   "class": "GPU / VRAM ほぼ満杯 / メモリ不足"
+  },
+  "手作業: 断面表示を戻す": {
+   "seconds": 12.465,
+   "cores": 1.03,
+   "cores_peak": 1.99,
+   "core_max": 72.8,
+   "other_cpu": 5.2,
+   "gpu": 1.7,
+   "gpu_peak": 25.4,
+   "gpu_other": 0.4,
+   "vram_sw": 4440,
+   "shared_sw": 123,
+   "vram_adapter": 3843,
+   "ram_ws": 14126,
+   "ram_private": 18239,
+   "avail_min": 7611,
+   "commit_free_min": 722,
+   "pages_in": 12,
+   "read_mb": 0.0,
+   "gdi": 1237,
+   "user": 1776,
+   "write_mb": 0.0,
+   "path": "api",
+   "class": "CPU 1 コア / VRAM ほぼ満杯 / メモリ不足"
+  },
+  "手作業: 質量特性": {
+   "seconds": 0.073,
+   "cores": 0.0,
+   "cores_peak": 0.0,
+   "core_max": 37.5,
+   "other_cpu": 3.2,
+   "gpu": 0.0,
+   "gpu_peak": 0.0,
+   "gpu_other": 0.0,
+   "vram_sw": 3560,
+   "shared_sw": 110,
+   "vram_adapter": 2919,
+   "ram_ws": 10526,
+   "ram_private": 14650,
+   "avail_min": 11430,
+   "commit_free_min": 4548,
+   "pages_in": 0,
+   "read_mb": 0.0,
+   "gdi": 1235,
+   "user": 1779,
+   "write_mb": 0.0,
+   "mass_kg": 27.6411,
+   "path": "api",
+   "class": "待ち"
+  },
+  "手作業: 干渉チェック": {
+   "seconds": 3.937,
+   "cores": 1.66,
+   "cores_peak": 2.35,
+   "core_max": 78.8,
+   "other_cpu": 5.2,
+   "gpu": 0.2,
+   "gpu_peak": 6.7,
+   "gpu_other": 6.4,
+   "vram_sw": 3560,
+   "shared_sw": 110,
+   "vram_adapter": 2919,
+   "ram_ws": 10791,
+   "ram_private": 14877,
+   "avail_min": 11163,
+   "commit_free_min": 4317,
+   "pages_in": 597,
+   "read_mb": 0.0,
+   "gdi": 1295,
+   "user": 1833,
+   "write_mb": 0.0,
+   "interferences": 0,
+   "path": "api",
+   "class": "CPU 1 コア"
+  },
+  "手作業: 全部を保存": {
+   "seconds": 17.976,
+   "cores": 1.02,
+   "cores_peak": 1.83,
+   "core_max": 66.9,
+   "other_cpu": 5.1,
+   "gpu": 1.3,
+   "gpu_peak": 36.7,
+   "gpu_other": 0.3,
+   "vram_sw": 3845,
+   "shared_sw": 110,
+   "vram_adapter": 3204,
+   "ram_ws": 12787,
+   "ram_private": 18444,
+   "avail_min": 9148,
+   "commit_free_min": 790,
+   "pages_in": 203,
+   "read_mb": 215.8,
+   "gdi": 1279,
+   "user": 1822,
+   "write_mb": 366.2,
+   "path": "api",
+   "class": "CPU 1 コア / メモリ不足"
+  },
+  "手作業: STEP に書き出す": {
+   "seconds": 618.971,
+   "cores": 0.99,
+   "cores_peak": 1.85,
+   "core_max": 69.8,
+   "other_cpu": 4.1,
+   "gpu": 0.0,
+   "gpu_peak": 32.7,
+   "gpu_other": 0.1,
+   "vram_sw": 3744,
+   "shared_sw": 86,
+   "vram_adapter": 3105,
+   "ram_ws": 17627,
+   "ram_private": 20206,
+   "avail_min": 4152,
+   "commit_free_min": 258,
+   "pages_in": 622,
+   "read_mb": 860.5,
+   "gdi": 1251,
+   "user": 1786,
+   "write_mb": 958.3,
+   "step_mb": 945.1,
+   "path": "api",
+   "class": "CPU 1 コア / メモリ不足"
+  },
+  "手作業: STEP を読み込む": {
+   "seconds": 1850.163,
+   "cores": 0.06,
+   "cores_peak": 6.05,
+   "core_max": 95.6,
+   "other_cpu": 59.5,
+   "gpu": 0.0,
+   "gpu_peak": 38.0,
+   "gpu_other": 0.8,
+   "vram_sw": 3232,
+   "shared_sw": 105,
+   "vram_adapter": 2592,
+   "ram_ws": 15184,
+   "ram_private": 19281,
+   "avail_min": 1,
+   "commit_free_min": 251,
+   "pages_in": 1371,
+   "read_mb": 1707.8,
+   "gdi": 1301,
+   "user": 1810,
+   "write_mb": 36.7,
+   "components": 2028,
+   "path": "api",
+   "dialog": true,
+   "class": "CPU 1 コア / メモリ不足 / 他の負荷あり"
+  },
+  "手作業: 読み込んだ STEP を保存する": {
+   "seconds": 0.625,
+   "cores": 0.71,
+   "cores_peak": 1.0,
+   "core_max": 89.7,
+   "other_cpu": 19.5,
+   "gpu": 0.0,
+   "gpu_peak": 0.0,
+   "gpu_other": 0.8,
+   "vram_sw": 3232,
+   "shared_sw": 105,
+   "vram_adapter": 2591,
+   "ram_ws": 12349,
+   "ram_private": 19289,
+   "avail_min": 11551,
+   "commit_free_min": 8789,
+   "pages_in": 3826,
+   "read_mb": 0.3,
+   "gdi": 1252,
+   "user": 1781,
+   "write_mb": 0.3,
+   "path": "api",
+   "class": "CPU 1 コア / 他の負荷あり"
+  },
+  "手作業: 読み込んだ STEP を組み込む": {
+   "seconds": 2.682,
+   "cores": 1.57,
+   "cores_peak": 2.83,
+   "core_max": 84.3,
+   "other_cpu": 10.7,
+   "gpu": 0.2,
+   "gpu_peak": 3.8,
+   "gpu_other": 3.8,
+   "vram_sw": 1659,
+   "shared_sw": 87,
+   "vram_adapter": 1003,
+   "ram_ws": 8323,
+   "ram_private": 11051,
+   "avail_min": 15749,
+   "commit_free_min": 9278,
+   "pages_in": 3920,
+   "read_mb": 4.3,
+   "gdi": 1038,
+   "user": 1646,
+   "write_mb": 0.1,
+   "path": "api",
+   "class": "CPU 1 コア / 他の負荷あり"
+  },
+  "手作業: 閉じる": {
+   "seconds": 10.759,
+   "cores": 1.05,
+   "cores_peak": 2.01,
+   "core_max": 64.8,
+   "other_cpu": 4.7,
+   "gpu": 6.5,
+   "gpu_peak": 33.3,
+   "gpu_other": 0.4,
+   "vram_sw": 3215,
+   "shared_sw": 105,
+   "vram_adapter": 2519,
+   "ram_ws": 10801,
+   "ram_private": 15449,
+   "avail_min": 13299,
+   "commit_free_min": 4869,
+   "pages_in": 8,
+   "read_mb": 0.0,
+   "gdi": 1064,
+   "user": 1665,
+   "write_mb": 0.0,
+   "path": "api",
+   "class": "CPU 1 コア"
+  }
+ },
+ "sweeps": {
+  "cores_big": {
+   "大規模 全再構築": {
+    "1": {
+     "seconds": 0.473,
+     "cores": 0.71,
+     "cores_peak": 1.0,
+     "core_max": 71.4,
+     "other_cpu": 0.9,
+     "gpu": 0.0,
+     "gpu_peak": 0.0,
+     "gpu_other": 4.5,
+     "vram_sw": 3772,
+     "shared_sw": 57,
+     "vram_adapter": 3074,
+     "ram_ws": 10925,
+     "ram_private": 16270,
+     "avail_min": 13215,
+     "commit_free_min": 4036,
+     "pages_in": 1882,
+     "read_mb": 2.4,
+     "gdi": 1037,
+     "user": 1643,
+     "write_mb": 0.0,
+     "path": "api",
+     "all_seconds": [
+      0.344,
+      0.473,
+      0.476
+     ],
+     "class": "CPU 1 コア"
+    },
+    "6": {
+     "seconds": 0.38,
+     "cores": 0.72,
+     "cores_peak": 1.16,
+     "core_max": 82.1,
+     "other_cpu": 1.8,
+     "gpu": 0.0,
+     "gpu_peak": 0.0,
+     "gpu_other": 2.7,
+     "vram_sw": 3215,
+     "shared_sw": 105,
+     "vram_adapter": 2514,
+     "ram_ws": 10788,
+     "ram_private": 15442,
+     "avail_min": 13210,
+     "commit_free_min": 4766,
+     "pages_in": 102,
+     "read_mb": 0.0,
+     "gdi": 1047,
+     "user": 1643,
+     "write_mb": 0.0,
+     "path": "api",
+     "all_seconds": [
+      0.346,
+      0.38,
+      11.979
+     ],
+     "class": "CPU 1 コア"
+    },
+    "16": {
+     "seconds": 0.365,
+     "cores": 0.72,
+     "cores_peak": 1.16,
+     "core_max": 50.0,
+     "other_cpu": 2.7,
+     "gpu": 0.0,
+     "gpu_peak": 0.0,
+     "gpu_other": 4.0,
+     "vram_sw": 3215,
+     "shared_sw": 109,
+     "vram_adapter": 2514,
+     "ram_ws": 10796,
+     "ram_private": 15446,
+     "avail_min": 13231,
+     "commit_free_min": 4805,
+     "pages_in": 0,
+     "read_mb": 0.0,
+     "gdi": 1045,
+     "user": 1642,
+     "write_mb": 0.0,
+     "path": "api",
+     "all_seconds": [
+      0.343,
+      0.365,
+      10.867
+     ],
+     "class": "CPU 1 コア"
+    }
+   },
+   "大規模 干渉チェック": {
+    "1": {
+     "seconds": 3.117,
+     "cores": 0.83,
+     "cores_peak": 1.16,
+     "core_max": 90.1,
+     "other_cpu": 2.7,
+     "gpu": 0.0,
+     "gpu_peak": 0.0,
+     "gpu_other": 5.3,
+     "vram_sw": 3742,
+     "shared_sw": 105,
+     "vram_adapter": 3038,
+     "ram_ws": 11266,
+     "ram_private": 16451,
+     "avail_min": 12712,
+     "commit_free_min": 3745,
+     "pages_in": 61,
+     "read_mb": 0.0,
+     "gdi": 1083,
+     "user": 1694,
+     "write_mb": 0.0,
+     "interferences": 0,
+     "path": "api",
+     "all_seconds": [
+      3.102,
+      3.117,
+      4.889
+     ],
+     "class": "CPU 1 コア"
+    },
+    "6": {
+     "seconds": 3.502,
+     "cores": 1.54,
+     "cores_peak": 2.35,
+     "core_max": 88.2,
+     "other_cpu": 6.5,
+     "gpu": 0.0,
+     "gpu_peak": 0.0,
+     "gpu_other": 9.0,
+     "vram_sw": 3215,
+     "shared_sw": 105,
+     "vram_adapter": 2514,
+     "ram_ws": 10791,
+     "ram_private": 15443,
+     "avail_min": 13203,
+     "commit_free_min": 4790,
+     "pages_in": 5,
+     "read_mb": 0.0,
+     "gdi": 1090,
+     "user": 1695,
+     "write_mb": 0.0,
+     "interferences": 0,
+     "path": "api",
+     "all_seconds": [
+      3.447,
+      3.502,
+      3.728
+     ],
+     "class": "CPU 1 コア"
+    },
+    "16": {
+     "seconds": 3.505,
+     "cores": 1.6,
+     "cores_peak": 2.33,
+     "core_max": 81.3,
+     "other_cpu": 8.0,
+     "gpu": 0.0,
+     "gpu_peak": 0.0,
+     "gpu_other": 8.5,
+     "vram_sw": 3215,
+     "shared_sw": 109,
+     "vram_adapter": 2518,
+     "ram_ws": 10800,
+     "ram_private": 15450,
+     "avail_min": 13212,
+     "commit_free_min": 4802,
+     "pages_in": 10,
+     "read_mb": 0.0,
+     "gdi": 1090,
+     "user": 1694,
+     "write_mb": 0.0,
+     "interferences": 0,
+     "path": "api",
+     "all_seconds": [
+      3.483,
+      3.505,
+      3.722
+     ],
+     "class": "CPU 1 コア"
+    }
+   },
+   "描画 大規模": {
+    "1": {
+     "seconds": 5.193,
+     "cores": 0.86,
+     "cores_peak": 1.18,
+     "core_max": 97.8,
+     "other_cpu": 5.4,
+     "gpu": 88.6,
+     "gpu_peak": 100.0,
+     "gpu_other": 1.5,
+     "vram_sw": 3727,
+     "shared_sw": 101,
+     "vram_adapter": 3026,
+     "ram_ws": 11295,
+     "ram_private": 16462,
+     "avail_min": 12647,
+     "commit_free_min": 3671,
+     "pages_in": 6,
+     "read_mb": 0.0,
+     "gdi": 1088,
+     "user": 1685,
+     "write_mb": 0.0,
+     "fps": 12.71,
+     "frames": 60,
+     "path": "api",
+     "all_seconds": [
+      5.152,
+      5.193,
+      5.425
+     ],
+     "class": "GPU"
+    },
+    "6": {
+     "seconds": 5.075,
+     "cores": 0.98,
+     "cores_peak": 1.34,
+     "core_max": 69.2,
+     "other_cpu": 4.7,
+     "gpu": 90.4,
+     "gpu_peak": 100.0,
+     "gpu_other": 1.2,
+     "vram_sw": 3215,
+     "shared_sw": 101,
+     "vram_adapter": 2514,
+     "ram_ws": 10787,
+     "ram_private": 15440,
+     "avail_min": 13198,
+     "commit_free_min": 4768,
+     "pages_in": 8,
+     "read_mb": 0.0,
+     "gdi": 1086,
+     "user": 1685,
+     "write_mb": 0.0,
+     "fps": 12.95,
+     "frames": 60,
+     "path": "api",
+     "all_seconds": [
+      5.063,
+      5.075,
+      5.285
+     ],
+     "class": "GPU"
+    },
+    "16": {
+     "seconds": 5.087,
+     "cores": 0.99,
+     "cores_peak": 1.34,
+     "core_max": 65.4,
+     "other_cpu": 5.2,
+     "gpu": 89.9,
+     "gpu_peak": 100.0,
+     "gpu_other": 1.1,
+     "vram_sw": 3215,
+     "shared_sw": 101,
+     "vram_adapter": 2518,
+     "ram_ws": 10793,
+     "ram_private": 15442,
+     "avail_min": 13149,
+     "commit_free_min": 4738,
+     "pages_in": 3,
+     "read_mb": 0.0,
+     "gdi": 1086,
+     "user": 1684,
+     "write_mb": 0.0,
+     "fps": 12.92,
+     "frames": 60,
+     "path": "api",
+     "all_seconds": [
+      5.06,
+      5.087,
+      5.283
+     ],
+     "class": "GPU"
+    }
+   }
+  },
+  "clock_big": {
+   "大規模 全再構築": {
+    "turbo": {
+     "seconds": 0.371,
+     "cores": 0.7,
+     "cores_peak": 1.01,
+     "core_max": 59.1,
+     "other_cpu": 2.7,
+     "gpu": 0.0,
+     "gpu_peak": 0.0,
+     "gpu_other": 3.4,
+     "vram_sw": 3215,
+     "shared_sw": 105,
+     "vram_adapter": 2518,
+     "ram_ws": 10798,
+     "ram_private": 15447,
+     "avail_min": 13247,
+     "commit_free_min": 4838,
+     "pages_in": 2,
+     "read_mb": 0.0,
+     "gdi": 1047,
+     "user": 1642,
+     "write_mb": 0.0,
+     "path": "api",
+     "all_seconds": [
+      0.37,
+      0.371,
+      10.869
+     ],
+     "class": "CPU 1 コア",
+     "mhz": 4360
+    },
+    "base": {
+     "seconds": 0.736,
+     "cores": 0.78,
+     "cores_peak": 1.16,
+     "core_max": 65.3,
+     "other_cpu": 3.7,
+     "gpu": 0.0,
+     "gpu_peak": 0.0,
+     "gpu_other": 3.8,
+     "vram_sw": 3215,
+     "shared_sw": 105,
+     "vram_adapter": 2519,
+     "ram_ws": 10800,
+     "ram_private": 15448,
+     "avail_min": 13283,
+     "commit_free_min": 4880,
+     "pages_in": 0,
+     "read_mb": 0.0,
+     "gdi": 1044,
+     "user": 1643,
+     "write_mb": 0.0,
+     "path": "api",
+     "all_seconds": [
+      0.719,
+      0.736,
+      24.25
+     ],
+     "class": "CPU 1 コア",
+     "mhz": 2150
+    }
+   },
+   "大規模 干渉チェック": {
+    "turbo": {
+     "seconds": 3.503,
+     "cores": 1.6,
+     "cores_peak": 2.33,
+     "core_max": 84.4,
+     "other_cpu": 10.2,
+     "gpu": 0.0,
+     "gpu_peak": 0.0,
+     "gpu_other": 8.7,
+     "vram_sw": 3215,
+     "shared_sw": 105,
+     "vram_adapter": 2518,
+     "ram_ws": 10799,
+     "ram_private": 15447,
+     "avail_min": 13219,
+     "commit_free_min": 4798,
+     "pages_in": 12,
+     "read_mb": 0.0,
+     "gdi": 1090,
+     "user": 1694,
+     "write_mb": 0.0,
+     "interferences": 0,
+     "path": "api",
+     "all_seconds": [
+      3.337,
+      3.503,
+      3.632
+     ],
+     "class": "CPU 1 コア / 他の負荷あり",
+     "mhz": 4360
+    },
+    "base": {
+     "seconds": 5.808,
+     "cores": 1.66,
+     "cores_peak": 2.29,
+     "core_max": 84.9,
+     "other_cpu": 10.4,
+     "gpu": 0.0,
+     "gpu_peak": 0.0,
+     "gpu_other": 7.5,
+     "vram_sw": 3215,
+     "shared_sw": 105,
+     "vram_adapter": 2519,
+     "ram_ws": 10800,
+     "ram_private": 15448,
+     "avail_min": 13258,
+     "commit_free_min": 4843,
+     "pages_in": 3,
+     "read_mb": 0.0,
+     "gdi": 1090,
+     "user": 1696,
+     "write_mb": 0.0,
+     "interferences": 0,
+     "path": "api",
+     "all_seconds": [
+      5.773,
+      5.808,
+      6.259
+     ],
+     "class": "CPU 1 コア / 他の負荷あり",
+     "mhz": 2150
+    }
+   },
+   "描画 大規模": {
+    "turbo": {
+     "seconds": 5.09,
+     "cores": 0.97,
+     "cores_peak": 1.33,
+     "core_max": 67.3,
+     "other_cpu": 5.3,
+     "gpu": 90.3,
+     "gpu_peak": 100.0,
+     "gpu_other": 1.2,
+     "vram_sw": 3215,
+     "shared_sw": 101,
+     "vram_adapter": 2519,
+     "ram_ws": 10795,
+     "ram_private": 15444,
+     "avail_min": 13258,
+     "commit_free_min": 4856,
+     "pages_in": 4,
+     "read_mb": 0.0,
+     "gdi": 1086,
+     "user": 1686,
+     "write_mb": 0.0,
+     "fps": 12.91,
+     "frames": 60,
+     "path": "api",
+     "all_seconds": [
+      5.032,
+      5.09,
+      5.22
+     ],
+     "class": "GPU",
+     "mhz": 4360
+    },
+    "base": {
+     "seconds": 5.025,
+     "cores": 1.02,
+     "cores_peak": 1.33,
+     "core_max": 72.1,
+     "other_cpu": 9.0,
+     "gpu": 91.5,
+     "gpu_peak": 100.0,
+     "gpu_other": 0.9,
+     "vram_sw": 3215,
+     "shared_sw": 101,
+     "vram_adapter": 2519,
+     "ram_ws": 10796,
+     "ram_private": 15444,
+     "avail_min": 13264,
+     "commit_free_min": 4859,
+     "pages_in": 3,
+     "read_mb": 0.0,
+     "gdi": 1086,
+     "user": 1686,
+     "write_mb": 0.0,
+     "fps": 13.18,
+     "frames": 60,
+     "path": "api",
+     "all_seconds": [
+      5.017,
+      5.025,
+      5.355
+     ],
+     "class": "GPU",
+     "mhz": 2150
+    }
+   }
+  },
+  "clock_mhz": {
+   "turbo": 4360,
+   "base": 2150
+  }
+ },
+ "graphics": {
+  "big_shaded_edges_max": {
+   "seconds": 9.518,
+   "cores": 1.11,
+   "cores_peak": 2.01,
+   "core_max": 63.1,
+   "other_cpu": 4.4,
+   "gpu": 90.8,
+   "gpu_peak": 100.0,
+   "gpu_other": 2.3,
+   "vram_sw": 3184,
+   "shared_sw": 123,
+   "vram_adapter": 2579,
+   "ram_ws": 9519,
+   "ram_private": 13574,
+   "avail_min": 12190,
+   "commit_free_min": 5381,
+   "pages_in": 12,
+   "read_mb": 0.0,
+   "gdi": 1236,
+   "user": 1776,
+   "write_mb": 0.0,
+   "fps": 13.2,
+   "frames": 120,
+   "path": "api",
+   "class": "GPU"
+  },
+  "big_shaded_max": {
+   "seconds": 4.003,
+   "cores": 1.05,
+   "cores_peak": 1.66,
+   "core_max": 61.8,
+   "other_cpu": 4.2,
+   "gpu": 96.5,
+   "gpu_peak": 100.0,
+   "gpu_other": 1.0,
+   "vram_sw": 3184,
+   "shared_sw": 123,
+   "vram_adapter": 2579,
+   "ram_ws": 9519,
+   "ram_private": 13574,
+   "avail_min": 12270,
+   "commit_free_min": 5473,
+   "pages_in": 2,
+   "read_mb": 0.0,
+   "gdi": 1235,
+   "user": 1776,
+   "write_mb": 0.0,
+   "fps": 30.98,
+   "frames": 120,
+   "path": "api",
+   "class": "GPU"
+  },
+  "big_hlr_max": {
+   "seconds": 37.312,
+   "cores": 0.99,
+   "cores_peak": 1.34,
+   "core_max": 59.4,
+   "other_cpu": 4.7,
+   "gpu": 68.0,
+   "gpu_peak": 100.0,
+   "gpu_other": 0.4,
+   "vram_sw": 3726,
+   "shared_sw": 123,
+   "vram_adapter": 3125,
+   "ram_ws": 9843,
+   "ram_private": 14650,
+   "avail_min": 11912,
+   "commit_free_min": 4361,
+   "pages_in": 17,
+   "read_mb": 0.0,
+   "gdi": 1236,
+   "user": 1776,
+   "write_mb": 0.0,
+   "fps": 3.31,
+   "frames": 120,
+   "path": "api",
+   "class": "GPU"
+  },
+  "big_wireframe_max": {
+   "seconds": 9.789,
+   "cores": 1.02,
+   "cores_peak": 1.34,
+   "core_max": 61.5,
+   "other_cpu": 5.3,
+   "gpu": 90.2,
+   "gpu_peak": 100.0,
+   "gpu_other": 2.4,
+   "vram_sw": 3726,
+   "shared_sw": 123,
+   "vram_adapter": 3124,
+   "ram_ws": 9827,
+   "ram_private": 14634,
+   "avail_min": 11929,
+   "commit_free_min": 4372,
+   "pages_in": 9,
+   "read_mb": 0.0,
+   "gdi": 1235,
+   "user": 1778,
+   "write_mb": 0.0,
+   "fps": 12.64,
+   "frames": 120,
+   "path": "api",
+   "class": "GPU"
+  },
+  "big_shaded_edges_small": {
+   "seconds": 9.226,
+   "cores": 1.01,
+   "cores_peak": 1.34,
+   "core_max": 62.4,
+   "other_cpu": 4.7,
+   "gpu": 90.2,
+   "gpu_peak": 100.0,
+   "gpu_other": 0.4,
+   "vram_sw": 3587,
+   "shared_sw": 67,
+   "vram_adapter": 2957,
+   "ram_ws": 9790,
+   "ram_private": 14331,
+   "avail_min": 11985,
+   "commit_free_min": 4754,
+   "pages_in": 4,
+   "read_mb": 0.0,
+   "gdi": 1235,
+   "user": 1778,
+   "write_mb": 0.0,
+   "fps": 13.4,
+   "frames": 120,
+   "path": "api",
+   "class": "GPU"
+  },
+  "big_shaded_small": {
+   "seconds": 3.691,
+   "cores": 1.02,
+   "cores_peak": 1.43,
+   "core_max": 72.9,
+   "other_cpu": 7.5,
+   "gpu": 93.6,
+   "gpu_peak": 100.0,
+   "gpu_other": 1.0,
+   "vram_sw": 3551,
+   "shared_sw": 67,
+   "vram_adapter": 2921,
+   "ram_ws": 9776,
+   "ram_private": 14197,
+   "avail_min": 12021,
+   "commit_free_min": 4900,
+   "pages_in": 0,
+   "read_mb": 0.9,
+   "gdi": 1235,
+   "user": 1778,
+   "write_mb": 0.0,
+   "fps": 33.56,
+   "frames": 120,
+   "path": "api",
+   "class": "GPU"
+  },
+  "big_hlr_small": {
+   "seconds": 38.667,
+   "cores": 0.99,
+   "cores_peak": 1.34,
+   "core_max": 60.5,
+   "other_cpu": 4.7,
+   "gpu": 52.6,
+   "gpu_peak": 100.0,
+   "gpu_other": 0.1,
+   "vram_sw": 3524,
+   "shared_sw": 67,
+   "vram_adapter": 2894,
+   "ram_ws": 9776,
+   "ram_private": 14197,
+   "avail_min": 11975,
+   "commit_free_min": 4870,
+   "pages_in": 11,
+   "read_mb": 0.0,
+   "gdi": 1236,
+   "user": 1778,
+   "write_mb": 0.0,
+   "fps": 3.19,
+   "frames": 120,
+   "path": "api",
+   "class": "CPU 1 コア"
+  },
+  "big_wireframe_small": {
+   "seconds": 9.651,
+   "cores": 1.0,
+   "cores_peak": 1.33,
+   "core_max": 61.0,
+   "other_cpu": 5.2,
+   "gpu": 87.7,
+   "gpu_peak": 100.0,
+   "gpu_other": 0.4,
+   "vram_sw": 3524,
+   "shared_sw": 67,
+   "vram_adapter": 2894,
+   "ram_ws": 9776,
+   "ram_private": 14167,
+   "avail_min": 12019,
+   "commit_free_min": 4916,
+   "pages_in": 2,
+   "read_mb": 0.0,
+   "gdi": 1236,
+   "user": 1779,
+   "write_mb": 0.0,
+   "fps": 12.81,
+   "frames": 120,
+   "path": "api",
+   "class": "GPU"
+  },
+  "big_transparent_max": {
+   "seconds": 4.083,
+   "cores": 1.04,
+   "cores_peak": 1.83,
+   "core_max": 66.5,
+   "other_cpu": 6.0,
+   "gpu": 97.2,
+   "gpu_peak": 100.0,
+   "gpu_other": 0.3,
+   "vram_sw": 3496,
+   "shared_sw": 110,
+   "vram_adapter": 2855,
+   "ram_ws": 10486,
+   "ram_private": 14516,
+   "avail_min": 11438,
+   "commit_free_min": 4624,
+   "pages_in": 1,
+   "read_mb": 0.0,
+   "gdi": 1235,
+   "user": 1779,
+   "write_mb": 0.0,
+   "fps": 30.4,
+   "frames": 120,
+   "path": "api",
+   "class": "GPU"
+  }
+ },
+ "dialogs": [
+  {
+   "title": "",
+   "text": "閉じる / 2/2080 のﾌｧｲﾙを開いています / ｱｾﾝﾌﾞﾘ 更新 / ｸﾞﾗﾌｨｯｸｽ 更新 / 次のﾌｧｲﾙを開きます: C:\\User...work\\hier\\parts\\p_00008.SLDPRT / 経過時間: 0 秒 / 詳細情報は次を参照: / ﾊﾟﾌｫｰﾏﾝｽ評価 / 以後、このﾒｯｾｰｼﾞを表示しない / 詳細非表示",
+   "pressed": false,
+   "progress": false,
+   "seconds": 18.7
+  },
+  {
+   "title": "",
+   "text": "閉じる / 構成部品を 開く / ｱｾﾝﾌﾞﾘ 更新 / ｸﾞﾗﾌｨｯｸｽ 更新 / 経過時間: 0 秒 / 詳細情報は次を参照: / ﾊﾟﾌｫｰﾏﾝｽ評価 / 以後、このﾒｯｾｰｼﾞを表示しない / 詳細非表示",
+   "pressed": true,
+   "progress": false,
+   "seconds": 20.9
+  },
+  {
+   "title": "新規 SOLIDWORKS ﾄﾞｷｭﾒﾝﾄ",
+   "text": "ﾌﾟﾚﾋﾞｭｰ / List2 / 最終同期日時: 8月 10, 2024 @ 05:59 午後 / Tab1 / Radio1 / Radio2 / Radio3 / OK / ｷｬﾝｾﾙ / ﾍﾙﾌﾟ / １つの設計ｺﾝﾎﾟｰﾈﾝﾄを3Dで表現 / 部品あるいは他のｱｾﾝﾌﾞﾘを3Dで配置 / 一般的な部品あるいはｱｾﾝﾌﾞﾘの2Dの設計図 / 部品あるいはｱｾﾝﾌﾞﾘの 3D ﾚｲｱｳﾄ ﾃﾞｻﾞｲﾝ / ｱﾄﾞﾊﾞﾝｽ / ﾋﾞｷﾞﾅｰ / Y 上方向 / Z 上方向",
+   "pressed": true,
+   "progress": false,
+   "seconds": 0.5
+  },
+  {
+   "title": "",
+   "text": "閉じる / 2/2080 のﾌｧｲﾙを開いています / ｱｾﾝﾌﾞﾘ 更新 / ｸﾞﾗﾌｨｯｸｽ 更新 / 次のﾌｧｲﾙを開きます: C:\\User...bench_work\\hier\\sub_001.SLDASM / 経過時間: 0 秒 / このﾌｧｲﾙは最後に 25 秒で開かれました。 / 詳細情報は次を参照: / ﾊﾟﾌｫｰﾏﾝｽ評価 / 以後、このﾒｯｾｰｼﾞを表示しない / 詳細非表示",
+   "pressed": true,
+   "progress": false,
+   "seconds": 20.7
+  }
+ ],
+ "notes": [],
+ "label": "p14s_step_ic",
+ "size": "large",
+ "system": {
+  "date": "2026-12-26T17:28:10",
+  "host": "ThinkPadP14s",
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-1360P",
+  "cores_physical": 12,
+  "cores_logical": 16,
+  "cpu_max_mhz": 2200,
+  "ram_gb": 31.7,
+  "commit_limit_gb": 35.2,
+  "gpus": [
+   {
+    "name": "Intel(R) Iris(R) Xe Graphics",
+    "driver": "32.0.101.7088",
+    "vram_mb": 2048
+   },
+   {
+    "name": "NVIDIA RTX A500 Laptop GPU",
+    "driver": "32.0.15.9658",
+    "vram_mb": 4096
+   }
+  ],
+  "nvidia_smi": "NVIDIA RTX A500 Laptop GPU, 596.58, 4096 MiB, 4, 16",
+  "nvidia_smi_full": "\n==============NVSMI LOG==============\n\nTimestamp                                              : Sat Dec 26 17:28:10 2026\nDriver Version                                         : 596.58\nCUDA Version                                           : 13.2\n\nAttached GPUs                                          : 1\nGPU 00000000:03:00.0\n    Product Name                                       : NVIDIA RTX A500 Laptop GPU\n    Product Brand                                      : NVIDIA RTX\n    Product Architecture                               : Ampere\n    Display Mode                                       : Requested functionality has been deprecated\n    Display Attached                                   : No\n    Display Active                                     : Disabled\n    Persistence Mode                                   : N/A\n    Addressing Mode                                    : N/A\n    MIG Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    Accounting Mode                                    : Disabled\n    Accounting Mode Buffer Size                        : 4000\n    Driver Model\n        Current                                        : WDDM\n        Pending                                        : WDDM\n    Serial Number                                      : N/A\n    GPU UUID                                           : GPU-d48a1f48-b24b-1bc9-270e-77d9e576daa1\n    GPU PDI                                            : 0xde1a30a0b3240740\n    Minor Number                                       : N/A\n    VBIOS Version                                      : 94.07.86.00.3f\n    MultiGPU Board                                     : No\n    Board ID                                           : 0x300\n    Board Part Number                                  : N/A\n    GPU Part Number                                    : 25BB-910-A1\n    FRU Part Number                                    : N/A\n    Platform Info\n        Chassis Serial Number                          : N/A\n        Slot Number                                    : N/A\n        Tray Index                                     : N/A\n        Host ID                                        : N/A\n        Peer Type                                      : N/A\n        Module Id                                      : 1\n        GPU Fabric GUID                                : N/A\n    Inforom Version\n        Image Version                                  : G001.0000.94.01\n        OEM Object                                     : 2.0\n        ECC Object                                     : N/A\n        Power Management Object                        : N/A\n    Inforom BBX Object Flush\n        Latest Timestamp                               : N/A\n        Latest Duration                                : N/A\n    GPU Operation Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    GPU C2C Mode                                       : N/A\n    GPU Virtualization Mode\n        Virtualization Mode                            : None\n        Host VGPU Mode                                 : N/A\n        vGPU Heterogeneous Mode                        : N/A\n    GPU Recovery Action                                : None\n    GSP Firmware Version                               : N/A\n    IBMNPU\n        Relaxed Ordering Mode                          : N/A\n    PCI\n        Bus                                            : 0x03\n        Device                                         : 0x00\n        Domain                                         : 0x0000\n        Device Id                                      : 0x25BB10DE\n        Bus Id                                         : 00000000:03:00.0\n        Sub System Id                                  : 0x231317AA\n        GPU Link Info\n            PCIe Generation\n                Max                                    : 4\n                Current                                : 4\n                Device Current                         : 4\n                Device Max                             : 4\n                Host Max                               : 4\n            Link Width\n                Max                                    : 16x\n                Current                                : 4x\n        Bridge Chip\n            Type                                       : N/A\n            Firmware                                   : N/A\n        Replays Since Reset                            : 0\n        Replay Number Rollovers                        : 0\n        Tx Throughput                                  : 0 KB/s\n        Rx Throughput                                  : 0 KB/s\n        Atomic Caps Outbound                           : N/A\n        Atomic Caps Inbound                            : N/A\n    Fan Speed                                          : N/A\n    Performance State                                  : P0\n    Clocks Event Reasons\n        Idle                                           : Active\n        Applications Clocks Setting                    : Not Active\n        SW Power Cap                                   : Not Active\n        HW Slowdown                                    : Not Active\n            HW Thermal Slowdown                        : Not Active\n            HW Power Brake Slowdown                    : Not Active\n        Sync Boost                                     : Not Active\n        SW Thermal Slowdown                            : Not Active\n        Display Clock Setting                          : Not Active\n    Clocks Event Reasons Counters\n        SW Power Capping                               : 464844727 us\n        Sync Boost                                     : 0 us\n        SW Thermal Slowdown                            : 115493152 us\n        HW Thermal Slowdown                            : 0 us\n        HW Power Braking                               : 0 us\n    Sparse Operation Mode                              : N/A\n    FB Memory Usage\n        Total                                          : 4096 MiB\n        Reserved                                       : 131 MiB\n        Used                                           : 710 MiB\n        Free                                           : 3256 MiB\n    BAR1 Memory Usage\n        Total                                          : 4096 MiB\n        Used                                           : 4064 MiB\n        Free                                           : 32 MiB\n    Conf Compute Protected Memory Usage\n        Total                                          : N/A\n        Used                                           : N/A\n        Free                                           : N/A\n    Compute Mode                                       : Default\n    Utilization\n        GPU                                            : 11 %\n        Memory                                         : 0 %\n        Encoder                                        : 0 %\n        Decoder                                        : 0 %\n        JPEG                                           : 0 %\n        OFA                                            : 0 %\n    Encoder Stats\n        Active Sessions                                : 0\n        Average FPS                                    : 0\n        Average Latency                                : 0\n    FBC Stats\n        Active Sessions                                : 0\n        Average FPS                                    : 0\n        Average Latency                                : 0\n    DRAM Encryption Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    ECC Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    ECC Errors\n        Volatile\n            SRAM Correctable                           : N/A\n            SRAM Uncorrectable Parity                  : N/A\n            SRAM Uncorrectable SEC-DED                 : N/A\n            DRAM Correctable                           : N/A\n            DRAM Uncorrectable                         : N/A\n        Aggregate\n            SRAM Correctable                           : N/A\n            SRAM Uncorrectable Parity                  : N/A\n            SRAM Uncorrectable SEC-DED                 : N/A\n            DRAM Correctable                           : N/A\n            DRAM Uncorrectable                         : N/A\n            SRAM Threshold Exceeded                    : N/A\n        Aggregate Uncorrectable SRAM Sources\n            SRAM L2                                    : N/A\n            SRAM SM                                    : N/A\n            SRAM Microcontroller                       : N/A\n            SRAM PCIE                                  : N/A\n            SRAM Other                                 : N/A\n        Channel Repair Pending                         : No\n        TPC Repair Pending                             : No\n        Unrepairable Memory                            : N/A\n    Retired Pages\n        Single Bit ECC                                 : N/A\n        Double Bit ECC                                 : N/A\n        Pending Page Blacklist                         : N/A\n    Remapped Rows                                      : N/A\n    Temperature\n        GPU Current Temp                               : 67 C\n        GPU T.Limit Temp                               : N/A\n        GPU Shutdown Temp                              : 100 C\n        GPU Slowdown Temp                              : 97 C\n        GPU Max Operating Temp                         : 105 C\n        GPU Target Temperature                         : 85 C\n        Memory Current Temp                            : N/A\n        Memory Max Operating Temp                      : N/A\n    GPU Power Readings\n        Average Power Draw                             : 8.41 W\n        Instantaneous Power Draw                       : 11.56 W\n        Current Power Limit                            : 30.00 W\n        Requested Power Limit                          : 30.00 W\n        Default Power Limit                            : 30.00 W\n        Min Power Limit                                : 1.00 W\n        Max Power Limit                                : 30.00 W\n    GPU Memory Power Readings \n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n    Module Power Readings\n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n        Current Power Limit                            : N/A\n        Requested Power Limit                          : N/A\n        Default Power Limit                            : N/A\n        Min Power Limit                                : N/A\n        Max Power Limit                                : N/A\n    Power Smoothing                                    : N/A\n    Workload Power Profiles\n        Requested Profiles                             : N/A\n        Enforced Profiles                              : N/A\n    EDPp Multiplier                                    : N/A\n    Clocks\n        Graphics                                       : 1537 MHz\n        SM                                             : 1537 MHz\n        Memory                                         : 6001 MHz\n        Video                                          : 1357 MHz\n    Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Default Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Deferred Clocks\n        Memory                                         : N/A\n    Max Clocks\n        Graphics                                       : 2100 MHz\n        SM                                             : 2100 MHz\n        Memory                                         : 6001 MHz\n        Video                                          : 1950 MHz\n    Max Customer Boost Clocks\n        Graphics                                       : N/A\n    Clock Policy\n        Auto Boost                                     : N/A\n        Auto Boost Default                             : N/A\n    Fabric\n        State                                          : N/A\n        Status                                         : N/A\n        CliqueId                                       : N/A\n        ClusterUUID                                    : N/A\n        Health\n            Summary                                    : N/A\n            Bandwidth                                  : N/A\n            Route Recovery in progress                 : N/A\n            Route Unhealthy                            : N/A\n            Access Timeout Recovery                    : N/A\n            Incorrect Configuration                    : N/A\n            Partition Assigned                         : N/A\n    Processes\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 1840\n            Type                          : C+G\n            Name                          : \n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 2276\n            Type                          : C+G\n            Name                          : C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 3944\n            Type                          : C+G\n            Name                          : C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\159.0.4402.78\\msedgewebview2.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 9448\n            Type                          : C+G\n            Name                          : C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 13432\n            Type                          : C+G\n            Name                          : C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 13732\n            Type                          : C+G\n            Name                          : C:\\Program Files\\PowerToys\\WinUI3Apps\\PowerToys.AdvancedPaste.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 15512\n            Type                          : C+G\n            Name                          : C:\\Program Files\\PowerToys\\PowerToys.ColorPickerUI.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 16348\n            Type                          : C+G\n            Name                          : C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\CrossDeviceResume.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 19896\n            Type                          : C+G\n            Name                          : C:\\Program Files\\WindowsApps\\AcrobatNotificationClient_1.0.4.0_x86__e1rzdqpraam7r\\AcrobatNotificationClient.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 22220\n            Type                          : C+G\n            Name                          : C:\\Users\\waarrk\\AppData\\Local\\Programs\\Bitwarden\\Bitwarden.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 22592\n            Type                          : C+G\n            Name                          : C:\\Users\\waarrk\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 23812\n            Type                          : C+G\n            Name                          : C:\\Program Files\\PowerToys\\PowerToys.FancyZones.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 24620\n            Type                          : C+G\n            Name                          : C:\\PROGRA~1\\SOLIDW~1\\SOLIDW~1\\SLDWORKS.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 25140\n            Type                          : C+G\n            Name                          : C:\\Program Files\\PowerToys\\WinUI3Apps\\PowerToys.Peek.UI.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 25356\n            Type                          : C+G\n            Name                          : C:\\Program Files\\PowerToys\\PowerToys.PowerLauncher.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 29304\n            Type                          : C+G\n            Name                          : C:\\Program Files\\Common Files\\SOLIDWORKS Shared\\swcef\\swCefSubProc.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 29412\n            Type                          : C+G\n            Name                          : C:\\Program Files\\WindowsApps\\Microsoft.YourPhone_1.26112.114.0_x64__8wekyb3d8bbwe\\PhoneExperienceHost.exe\n            Used GPU Memory               : Not available in WDDM driver model\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 31548\n            Type                          : C+G\n            Name                          : C:\\PROGRA~1\\SOLIDW~1\\SOLIDW~1\\sldProcMon.exe\n            Used GPU Memory               : Not available in WDDM driver model\n    Capabilities\n        EGM                                            : disabled\n\n",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "remote_session": false,
+  "gdi_quota": 10000,
+  "user_quota": 10000,
+  "details": {
+   "os": {
+    "Caption": "Microsoft Windows 11 Home",
+    "Version": "10.0.26300",
+    "BuildNumber": "26300",
+    "OSArchitecture": "64 ビット",
+    "InstallDate": "/Date(1737979928000)/",
+    "LastBootUpTime": "/Date(1798224462500)/"
+   },
+   "computer": {
+    "Manufacturer": "LENOVO",
+    "Model": "21HFCTO1WW",
+    "SystemType": "x64-based PC"
+   },
+   "board": {
+    "Manufacturer": "LENOVO",
+    "Product": "21HFCTO1WW",
+    "Version": "SDK0T76461 WIN"
+   },
+   "bios": {
+    "Manufacturer": "LENOVO",
+    "SMBIOSBIOSVersion": "N3QET52W (1.52 )",
+    "ReleaseDate": "/Date(1776902400000)/"
+   },
+   "cpu": {
+    "Name": "13th Gen Intel(R) Core(TM) i7-1360P",
+    "NumberOfCores": 12,
+    "NumberOfLogicalProcessors": 16,
+    "MaxClockSpeed": 2200,
+    "CurrentClockSpeed": 1711,
+    "L2CacheSize": 9216,
+    "L3CacheSize": 18432,
+    "SocketDesignation": "U3E1"
+   },
+   "ram": [
+    {
+     "Manufacturer": "Micron Technology",
+     "PartNumber": "MT62F2G32D4DS-026 WT",
+     "Capacity": 4294967296,
+     "Speed": 6400,
+     "ConfiguredClockSpeed": 4800,
+     "DeviceLocator": "Controller0-ChannelA",
+     "SMBIOSMemoryType": 35
+    },
+    {
+     "Manufacturer": "Micron Technology",
+     "PartNumber": "MT62F2G32D4DS-026 WT",
+     "Capacity": 4294967296,
+     "Speed": 6400,
+     "ConfiguredClockSpeed": 4800,
+     "DeviceLocator": "Controller0-ChannelB",
+     "SMBIOSMemoryType": 35
+    },
+    {
+     "Manufacturer": "Micron Technology",
+     "PartNumber": "MT62F2G32D4DS-026 WT",
+     "Capacity": 4294967296,
+     "Speed": 6400,
+     "ConfiguredClockSpeed": 4800,
+     "DeviceLocator": "Controller0-ChannelC",
+     "SMBIOSMemoryType": 35
+    },
+    {
+     "Manufacturer": "Micron Technology",
+     "PartNumber": "MT62F2G32D4DS-026 WT",
+     "Capacity": 4294967296,
+     "Speed": 6400,
+     "ConfiguredClockSpeed": 4800,
+     "DeviceLocator": "Controller0-ChannelD",
+     "SMBIOSMemoryType": 35
+    },
+    {
+     "Manufacturer": "Micron Technology",
+     "PartNumber": "MT62F2G32D4DS-026 WT",
+     "Capacity": 4294967296,
+     "Speed": 6400,
+     "ConfiguredClockSpeed": 4800,
+     "DeviceLocator": "Controller1-ChannelA",
+     "SMBIOSMemoryType": 35
+    },
+    {
+     "Manufacturer": "Micron Technology",
+     "PartNumber": "MT62F2G32D4DS-026 WT",
+     "Capacity": 4294967296,
+     "Speed": 6400,
+     "ConfiguredClockSpeed": 4800,
+     "DeviceLocator": "Controller1-ChannelB",
+     "SMBIOSMemoryType": 35
+    },
+    {
+     "Manufacturer": "Micron Technology",
+     "PartNumber": "MT62F2G32D4DS-026 WT",
+     "Capacity": 4294967296,
+     "Speed": 6400,
+     "ConfiguredClockSpeed": 4800,
+     "DeviceLocator": "Controller1-ChannelC",
+     "SMBIOSMemoryType": 35
+    },
+    {
+     "Manufacturer": "Micron Technology",
+     "PartNumber": "MT62F2G32D4DS-026 WT",
+     "Capacity": 4294967296,
+     "Speed": 6400,
+     "ConfiguredClockSpeed": 4800,
+     "DeviceLocator": "Controller1-ChannelD",
+     "SMBIOSMemoryType": 35
+    }
+   ],
+   "gpu": [
+    {
+     "Name": "NVIDIA RTX A500 Laptop GPU",
+     "DriverVersion": "32.0.15.9658",
+     "DriverDate": "/Date(1779235200000)/",
+     "VideoProcessor": "NVIDIA RTX A500 Laptop GPU",
+     "CurrentHorizontalResolution": null,
+     "CurrentVerticalResolution": null,
+     "CurrentRefreshRate": null,
+     "Status": "OK"
+    },
+    {
+     "Name": "Intel(R) Iris(R) Xe Graphics",
+     "DriverVersion": "32.0.101.7088",
+     "DriverDate": "/Date(1781654400000)/",
+     "VideoProcessor": "Intel(R) Iris(R) Xe Graphics Family",
+     "CurrentHorizontalResolution": 2880,
+     "CurrentVerticalResolution": 1800,
+     "CurrentRefreshRate": 60,
+     "Status": "OK"
+    }
+   ],
+   "monitors": {
+    "InstanceName": "DISPLAY\\LEN4149\\4&3b23e44b&0&UID8388688_0",
+    "MaxHorizontalImageSize": 30,
+    "MaxVerticalImageSize": 19
+   },
+   "screens": [
+    {
+     "name": "\\\\.\\DISPLAY1",
+     "primary": true,
+     "width": 1920,
+     "height": 1200
+    }
+   ],
+   "disks": {
+    "FriendlyName": "Samsung SSD 990 PRO 2TB",
+    "MediaType": "SSD",
+    "BusType": "NVMe",
+    "Size": 2000398934016,
+    "HealthStatus": "Healthy",
+    "FirmwareVersion": "4B2QJXD7",
+    "SpindleSpeed": 0
+   },
+   "volumes": [
+    {
+     "DriveLetter": "C",
+     "FileSystem": "NTFS",
+     "Size": 1034010226688,
+     "SizeRemaining": 185613348864,
+     "HealthStatus": "Healthy"
+    },
+    {
+     "DriveLetter": "T",
+     "FileSystem": "NTFS",
+     "Size": 3221221376,
+     "SizeRemaining": 2017705984,
+     "HealthStatus": "Healthy"
+    }
+   ],
+   "partitions": [
+    {
+     "DriveLetter": "C",
+     "DiskNumber": 0
+    },
+    {
+     "DriveLetter": "T",
+     "DiskNumber": 0
+    }
+   ],
+   "pagefile": {
+    "Name": "C:\\pagefile.sys",
+    "AllocatedBaseSize": 3584,
+    "CurrentUsage": 1199,
+    "PeakUsage": 3070
+   },
+   "power_plan": "電源設定の GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (バランス)",
+   "gpu_scheduling": null,
+   "defender": {
+    "RealTimeProtectionEnabled": true,
+    "AntivirusEnabled": true,
+    "AMProductVersion": "4.18.26110.10"
+   },
+   "defender_exclusions": [
+    "N/A: Must be an administrator to view exclusions"
+   ],
+   "sw_installed": [
+    {
+     "name": "SOLIDWORKS 2024",
+     "folder": null,
+     "installed": null
+    },
+    {
+     "name": "SOLIDWORKS 2025",
+     "folder": null,
+     "installed": null
+    },
+    {
+     "name": "SOLIDWORKS 2026",
+     "folder": "C:\\Program Files\\SOLIDWORKS Corp\\SOLIDWORKS\\",
+     "installed": "2026/06/01 11:33:37"
+    }
+   ],
+   "uptime_hours": 13.7
+  },
+  "vram_total_mb": 4096
+ },
+ "quiet": true,
+ "args": {
+  "cmd": "run",
+  "label": "p14s_step_ic",
+  "size": "large",
+  "reps": 3,
+  "cores": null,
+  "squeeze": null,
+  "out": "C:\\Users\\waarrk\\Desktop\\sw_bench\\results",
+  "work": "C:\\Users\\waarrk\\AppData\\Local\\Temp\\swbench_work",
+  "progid": null,
+  "keep": false,
+  "suite": "manual",
+  "store": null,
+  "real": false,
+  "real_rounds": 1,
+  "real_order": "abba",
+  "restart_each": false,
+  "drag_seconds": 0,
+  "store_rounds": 2,
+  "stress_minutes": 180,
+  "step_limit": 900,
+  "attacks": null,
+  "floor_gb": 1.0,
+  "kill_hung": 600,
+  "history_days": 90,
+  "disk_mb": 0,
+  "disk": null,
+  "no_restart": false,
+  "no_quiet": false,
+  "no_wait": false,
+  "idle_timeout": 30.0
+ },
+ "crash_history": [
+  {
+   "time": "2026-12-26T15:31:54",
+   "kind": "異常終了",
+   "module": "ntdll.dll",
+   "code": "c0000374",
+   "explain": "ヒープ破損．長い作業で壊れたメモリ管理，アドイン，メモリ（DIMM）の不安定で起きる．何度も出るならメモリの検査（Windows メモリ診断，MemTest86）をする"
+  },
+  {
+   "time": "2026-12-25T22:56:29",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T22:56:26",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T22:56:18",
+   "kind": "異常終了",
+   "module": "unknown",
+   "code": "c0000005",
+   "explain": "アクセス違反（壊れた・解放済みのメモリを触った）"
+  },
+  {
+   "time": "2026-12-25T22:41:48",
+   "kind": "異常終了",
+   "module": "OLEAUT32.dll",
+   "code": "c0000005",
+   "explain": "画面と COM まわりで落ちた．GDI/USER ハンドルの枯渇，窓の多さ，API の呼び方で起きやすい．アクセス違反（壊れた・解放済みのメモリを触った）"
+  },
+  {
+   "time": "2026-12-25T20:51:45",
+   "kind": "異常終了",
+   "module": "mfc140u.dll",
+   "code": "c0000005",
+   "explain": "画面と COM まわりで落ちた．GDI/USER ハンドルの枯渇，窓の多さ，API の呼び方で起きやすい．アクセス違反（壊れた・解放済みのメモリを触った）"
+  },
+  {
+   "time": "2026-12-25T20:25:05",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T20:24:56",
+   "kind": "異常終了",
+   "module": "unknown",
+   "code": "c0000409",
+   "explain": "スタックの検査で自ら止めた"
+  },
+  {
+   "time": "2026-12-25T20:13:15",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T20:13:05",
+   "kind": "異常終了",
+   "module": "unknown",
+   "code": "c0000409",
+   "explain": "スタックの検査で自ら止めた"
+  },
+  {
+   "time": "2026-12-25T19:59:56",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T19:59:45",
+   "kind": "異常終了",
+   "module": "unknown",
+   "code": "c0000409",
+   "explain": "スタックの検査で自ら止めた"
+  },
+  {
+   "time": "2026-12-25T19:29:57",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T19:29:51",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T19:29:43",
+   "kind": "異常終了",
+   "module": "unknown",
+   "code": "c0000005",
+   "explain": "アクセス違反（壊れた・解放済みのメモリを触った）"
+  },
+  {
+   "time": "2026-12-25T19:18:19",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T19:18:08",
+   "kind": "異常終了",
+   "module": "unknown",
+   "code": "c0000409",
+   "explain": "スタックの検査で自ら止めた"
+  },
+  {
+   "time": "2026-12-25T19:09:07",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T19:09:04",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T19:08:56",
+   "kind": "異常終了",
+   "module": "unknown",
+   "code": "c0000005",
+   "explain": "アクセス違反（壊れた・解放済みのメモリを触った）"
+  },
+  {
+   "time": "2026-12-25T18:53:50",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T18:53:39",
+   "kind": "異常終了",
+   "module": "cosworks.dll",
+   "code": "c0000409",
+   "explain": "スタックの検査で自ら止めた"
+  },
+  {
+   "time": "2026-12-25T17:22:52",
+   "kind": "異常終了",
+   "module": "OLEAUT32.dll",
+   "code": "c0000005",
+   "explain": "画面と COM まわりで落ちた．GDI/USER ハンドルの枯渇，窓の多さ，API の呼び方で起きやすい．アクセス違反（壊れた・解放済みのメモリを触った）"
+  },
+  {
+   "time": "2026-12-25T17:03:16",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T17:03:04",
+   "kind": "異常終了",
+   "module": "ucrtbase.dll",
+   "code": "c0000409",
+   "explain": "スタックの検査で自ら止めた"
+  },
+  {
+   "time": "2026-12-25T16:47:18",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T16:47:14",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T16:47:03",
+   "kind": "異常終了",
+   "module": "unknown",
+   "code": "c0000005",
+   "explain": "アクセス違反（壊れた・解放済みのメモリを触った）"
+  },
+  {
+   "time": "2026-12-25T16:22:15",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T16:22:03",
+   "kind": "異常終了",
+   "module": "cosworks.dll",
+   "code": "c0000409",
+   "explain": "スタックの検査で自ら止めた"
+  },
+  {
+   "time": "2026-12-25T16:19:15",
+   "kind": "BEX64",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-12-25T16:19:05",
+   "kind": "異常終了",
+   "module": "cosworks.dll",
+   "code": "c0000409",
+   "explain": "スタックの検査で自ら止めた"
+  },
+  {
+   "time": "2026-12-25T15:54:14",
+   "kind": "異常終了",
+   "module": "cosworks.dll",
+   "code": "c0000005",
+   "explain": "アクセス違反（壊れた・解放済みのメモリを触った）"
+  },
+  {
+   "time": "2026-12-25T15:24:06",
+   "kind": "RADAR",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-11-06T13:25:45",
+   "kind": "RADAR",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  },
+  {
+   "time": "2026-10-05T16:40:35",
+   "kind": "RADAR",
+   "module": null,
+   "code": null,
+   "explain": "原因の手がかりなし"
+  }
+ ],
+ "background": [
+  [
+   "TiWorker.exe",
+   97.5
+  ],
+  [
+   "MsMpEng.exe",
+   19.8
+  ],
+  [
+   "System",
+   8.7
+  ],
+  [
+   "erl.exe",
+   3.8
+  ],
+  [
+   "sldBgDwld.exe",
+   3.3
+  ],
+  [
+   "AdskLicensingService.exe",
+   2.1
+  ],
+  [
+   "SimulationCompute.exe",
+   2.1
+  ],
+  [
+   "WmiApSrv.exe",
+   1.7
+  ],
+  [
+   "Code.exe",
+   1.7
+  ],
+  [
+   "WUDFHost.exe",
+   1.2
+  ],
+  [
+   "WmiPrvSE.exe",
+   1.2
+  ],
+  [
+   "svchost.exe",
+   1.2
+  ]
+ ],
+ "display_problem_at_start": null,
+ "progid": "SldWorks.Application.34",
+ "solidworks": "34.2.1",
+ "solidworks_details": {
+  "RevisionNumber": "34.2.1",
+  "GetExecutablePath": "C:\\PROGRA~1\\SOLIDW~1\\SOLIDW~1",
+  "GetCurrentLanguage": "japanese",
+  "GetCurrentLicenseType": 2,
+  "GetProcessID": 11748,
+  "exe_version": "34.2.1.2",
+  "year": 2026,
+  "registry": {
+   "graphics": {
+    "options/": {
+     "HUDFavScene1": "\\scenes\\01 basic scenes\\00 3 point faded.p2s",
+     "HUDFavScene2": "\\scenes\\01 basic scenes\\11 white kitchen.p2s",
+     "HUDFavScene3": "\\scenes\\01 basic scenes\\00 backdrop - grey with overhead light.p2s",
+     "HUDFavScene4": "\\scenes\\01 basic scenes\\00 soft spotlight.p2s",
+     "HUDFavScene5": "\\scenes\\01 basic scenes\\55 rooftop.p2s",
+     "HUDFavScene6": "\\scenes\\03 presentation scenes\\11 courtyard_background.p2s",
+     "HUDFavScene7": "\\scenes\\03 presentation scenes\\urban05\\55 urban05_background.p2s",
+     "HUDFavScene8": "\\scenes\\01 basic scenes\\66 pitch black.p2s",
+     "NumHUDFavScene": 8,
+     "default_material_filename": "\\materials\\color.p2m",
+     "default_scene_filename": "\\scenes\\Indoor\\Retail Store.p2s"
+    }
+   },
+   "Performance": {
+    "Ignore Self-Intersection Check For SMF": 0,
+    "Cap Dynamic Section": 1,
+    "Transparency Quality": 3,
+    "Dynamic On Move": 0,
+    "OpenGL Display Lists": 0,
+    "Verify On Rebuild": 0,
+    "EMD Save": 0,
+    "Autoload Components": 1,
+    "Speedpak Subassemblies": 0,
+    "Enable MCD": 0,
+    "Autoload Sub Assembly": 1,
+    "Culling Level In Dynamic Mode": 0,
+    "Fillet Preview Type": 2,
+    "Use shaded preview": 1,
+    "Large Assembly Threshold": 500,
+    "Assembly Overwrites Part Tessellation": 0,
+    "Automatically convert drawing views to Draft Quality": 0,
+    "Save Partition": 1,
+    "Enable Superlightweight": 0,
+    "Check out-of-date lightweight components": 0,
+    "Large Assembly AutoSave": 0,
+    "Chamfer Preview Type": 1,
+    "Mate Animation Speed": "0.5",
+    "Wireframe Tessellation Number": 50,
+    "Enable Layer Mask": 27,
+    "Large Assy Target Frame Rate": 20,
+    "Tessellation Number": 80,
+    "Turn On Dynamic Preview": 1,
+    "EMD Faces": 1,
+    "Update mass properties while saving document": 0,
+    "Auto Curvature Generation": 0,
+    "Use Optimal Wireframe Number": 1,
+    "OpenGL Print Statistics": 0,
+    "Target Frame Rate": 14,
+    "OpenGL Display FrameCount": 0,
+    "OpenGL MultiSample": 3,
+    "p13181": 0,
+    "Show Lightweight Option": 1,
+    "Enable Multibody Performance Improvements 1": 1,
+    "PRJ13072 new": 1,
+    "Incremental Timer Dump": 0,
+    "usePSAttribInDS2": 1,
+    "Mouse Wheel Zoom Timeout": 350,
+    "Mouse Wheel Zoom Threshold": 100,
+    "Retain Cap Dynamic Section": 0,
+    "Section Cap Color 0": 16711680,
+    "Section Cap Color 1": 65280,
+    "Section Cap Color 2": 255,
+    "Large Design Review Threshold": 5000,
+    "Large Design Review Option": 0,
+    "Smart Mate Sensitivity": "0",
+    "Purge All Non Active Configurations": 0,
+    "Drawing Shares Model Tessellation": 1,
+    "Graphics Dynamic Section": 0,
+    "Large Assembly Settings": 1360403996,
+    "Large Assembly Settings2": 0,
+    "Highlight All of Feature": 0,
+    "Enable Export To AEC": 0,
+    "Enable Context Tips": 0,
+    "Print 3D Supported Color": 65280,
+    "Print 3D Unsupported Color": 65535,
+    "Enable SSJ SubEdge Starting Beta 2005": 1,
+    "Enhance AutoHide For Large Assembly": 0,
+    "Custom Thread Preview Type": 1,
+    "Custom Thread EndSpec Type": 0,
+    "Force enable check on import errors": 0,
+    "3D PMI Compare Unique Data Color": 255,
+    "3D PMI Compare Modified Data Color": 65535,
+    "Magnetic Mate Catch Distance Ratio": 10,
+    "Magnetic Mate Pre-Align": 1,
+    "Auto-resolve lightweight components upon expansion in FeatureManager tree": 1,
+    "Display Graphics Components": 1,
+    "Show Global BBox Preview": 0,
+    "Use Performance Pipeline 2020": 1,
+    "Allow Mixed Mode Model": 0,
+    "Use Office 365 Online": 0,
+    "Office 365 Online GUID": "",
+    "Resolve on Demand": 0,
+    "Use GPU Silhouette Edges": 1,
+    "Disable Sheetmetal Cutlist Performance": 0,
+    "Resolve LightWeight Components": 1,
+    "Rebuild Assembly On Load": 1,
+    "Dont Display Silhouette Edges": 1,
+    "Silhouette Edges Threshold": 1000,
+    "Angular Tessellation Number": 6,
+    "Saved OGL Settings": 1207,
+    "OGL Display Shaders": 0,
+    "Triangle Face Ratio Threshold": "10",
+    "Simplify Fastener Create Cosmetic Thread": 0,
+    "Mark assembly as modified when cosmetic changes are made to referenced documents": 0,
+    "Enable Smart Config Copy 1": 1
+   },
+   "Regeneration": {
+    "Force Regen At Load": 0,
+    "Update CTSM version for HF1145458": 0
+   },
+   "Assemblies": {
+    "Allow Default Move": 1,
+    "Des Lib Paths Settings": 1,
+    "Enable Mate Flip On Edit": 0,
+    "ClearanceShowIgnored": 0,
+    "ClearanceSubAssyAsComp": 0,
+    "ClearanceIgnoreEqual": 0,
+    "ClearanceMakeTransparent": 1,
+    "ClearanceCreateFasteners": 0,
+    "ClearanceDisplayOption": 1,
+    "Save New Comp To External File": 0,
+    "Envelope Components Transparency": 0,
+    "Load Envelope Components Lightweight": 0,
+    "Load Envelope Components read-Only": 0,
+    "Update External Files Display List": 0,
+    "Allow misaligned mates": 1,
+    "Use Intelligent Mate Positioning": 1,
+    "Enable Propgate AsmFeat To Part ForDotWorks": 1,
+    "Set Custom Option For Opposite Hand Mirror Components": 1,
+    "Prefix suffix combobox for Opposite Hands Mirror": 0,
+    "Prefix Suffix Text": "Mirror",
+    "Virtual Component Prefix text": "Copy of",
+    "LDR Selective Open": 0,
+    "Enable AI Mates": 1,
+    "Revert Config Object Family Type": 0,
+    "Enable Display State BBox": 0
+   },
+   "General\\Addin Performance": {
+    ".\\fworks\\fworks.dll_AutoLoaded": "0.164",
+    ".\\sldUtils\\SwLoaderSw.dll_AutoLoaded": "1.962",
+    "C:\\Program Files\\SOLIDWORKS Corp\\SOLIDWORKS\\Simulation\\cosworks.dll": "3.789",
+    "MiSUMi RAPiD Design": "0.445",
+    "3DEXPERIENCE Marketplace": "7.212",
+    "SOLIDWORKS CAM 2026": "6.551",
+    "SOLIDWORKS Design Checker": "0.158",
+    "SOLIDWORKS CAM 2025": "14.157",
+    "sldFuncFeat_AutoLoaded": "0.558",
+    "sldanalysistools_AutoLoaded": "0.132",
+    "SolidWorks Flow Simulation 2025": "3.049",
+    "C:\\Program Files\\SOLIDWORKS Corp\\SOLIDWORKS\\\\Toolbox\\\\SwBrowser.dll": "0.969",
+    "SOLIDWORKS Visualize": "2.715"
+   },
+   "Settings": {},
+   "Viewpoint": {
+    "PreserveNormals": 1
+   }
+  },
+  "addins_startup": {
+   "{04F43103-8840-426E-8903-D7F42FB3669E}/": {
+    "": 0
+   },
+   "{0D27D5D6-EB7F-4C0D-82EA-51017C236BDB}/": {
+    "": 0
+   },
+   "{10F5A14F-E81C-4323-91C7-4D2FC0D43124}/": {
+    "": 0
+   },
+   "{115B36E7-538D-48E0-8302-7308F45FC965}/": {
+    "": 0
+   },
+   "{11EE348E-E286-4860-AEB9-1A6ED4138EAE}/": {
+    "": 0
+   },
+   "{16CD686E-C548-4D8B-9A4C-02406B7E20D7}/": {
+    "": 1
+   },
+   "{1D626250-110B-49CD-9BFD-6FBBD24E9F5D}/": {
+    "": 0
+   },
+   "{1E7E4854-1B70-40A6-B07D-13406A2E7D40}/": {
+    "": 0
+   },
+   "{219180B0-7183-4FE2-B167-4E2BFE534004}/": {
+    "": 0
+   },
+   "{2228AF70-4E4C-43FF-9021-0E187326CDBB}/": {
+    "": 0
+   },
+   "{25790E12-81A6-4505-A99A-FDA8B90F9BAB}/": {
+    "": 0
+   },
+   "{2763F77B-4A9C-411B-B855-41D6B8E53A66}/": {
+    "": 0
+   },
+   "{2C776B61-CDBF-4A5E-B76C-FDE2DF860FEA}/": {
+    "": 0
+   },
+   "{3933E1A0-38CC-4171-9601-D90D5F205BC3}/": {
+    "": 0
+   },
+   "{3ADEF958-E860-4F33-B9FF-891266F5E893}/": {
+    "": 0
+   },
+   "{48D633EB-5D06-4D9C-B02D-E0EC2063408C}/": {
+    "": 0
+   },
+   "{4C4806E0-9D77-4DB2-891B-C1FD9C309AF8}/": {
+    "": 0
+   },
+   "{4F819BB8-151B-4408-AD3E-5DDC4C6B2804}/": {
+    "": 0
+   },
+   "{54371597-B9F9-4D15-B08C-4804E7A458D3}/": {
+    "": 0
+   },
+   "{55538DDE-A626-43E7-A1F6-CA686DBDDD51}/": {
+    "": 0
+   },
+   "{5BBE0035-6CD5-4521-974E-66C2A3347BDD}/": {
+    "": 0
+   },
+   "{6085E347-43EA-4D68-99FE-E97C16C11BC9}/": {
+    "": 0
+   },
+   "{767D97C8-53C5-4200-AEBA-183C11CEB4DA}/": {
+    "": 0
+   },
+   "{85914DF7-BA25-4A2A-808A-769E28ADDA94}/": {
+    "": 0
+   },
+   "{8BBE4B30-7338-4740-B1E3-A7030B9F57F2}/": {
+    "": 1
+   },
+   "{8FC35696-5C94-4093-AB24-77641F0F507F}/": {
+    "": 0
+   },
+   "{97C76C1A-12FC-4CC4-A7B3-26CCBBB66C2B}/": {
+    "": 0
+   },
+   "{A3A32CD0-CE52-47B1-9D45-03D07815315D}/": {
+    "": 0
+   },
+   "{A7AB8A8B-EC5B-442B-A0A6-5C9D2321A3D1}/": {
+    "": 0
+   },
+   "{AB3AC007-96BE-4608-968D-DFA4304EE286}/": {
+    "": 1
+   },
+   "{AB7AB2CC-96B0-46B3-9898-9DAE350FE9C3}/": {
+    "": 0
+   },
+   "{ABC8A743-D71E-45AD-8C50-89715D0ED264}/": {
+    "": 0
+   },
+   "{B4D933F9-F4A9-4555-B4C7-8A06D0115CDC}/": {
+    "": 0
+   },
+   "{B5AD3CD9-179D-4054-82FE-D51E4CAFA09A}/": {
+    "": 0
+   },
+   "{B9604826-4B90-4B64-B62E-F982E612110E}/": {
+    "": 0
+   },
+   "{CBADB2F7-B7DA-4AA3-930B-C92890CE99C0}/": {
+    "": 0
+   },
+   "{CCAC6208-0E19-6455-2019-2024CEB541FA}/": {
+    "": 0
+   },
+   "{CCAC6208-0E19-6455-2022-2025CEB541FA}/": {
+    "": 0
+   },
+   "{CCAC6208-0E19-6455-2022-2026CEB541FA}/": {
+    "": 0
+   },
+   "{D08D09B9-5944-48DF-9269-936C312A2FEE}/": {
+    "": 1
+   },
+   "{D7E4996B-A0A6-478F-BD90-5B5FAA54EBC1}/": {
+    "": 0
+   },
+   "{D7EBFB49-DC9B-4560-A73F-893A93575A8E}/": {
+    "": 0
+   },
+   "{DB5C0A5B-0CA7-4576-A0D8-170DA9121A45}/": {
+    "": 0
+   },
+   "{DD2533E5-1513-40D8-82B4-927790D0A896}/": {
+    "": 0
+   },
+   "{DF1AD3B3-B3BB-4436-898B-86A1D99C282B}/": {
+    "": 0
+   },
+   "{DF1FE017-50DE-49C8-B3C0-D6F3B33840F4}/": {
+    "": 0
+   },
+   "{E5628D1E-C720-47B5-A1BB-996E958BB933}/": {
+    "": 1
+   },
+   "{EDC6832A-71BF-41F3-B1C9-38742EC78988}/": {
+    "": 0
+   },
+   "{F7637CA4-2DAC-4129-84AF-F9AF2BFB0BF6}/": {
+    "": 0
+   },
+   "{FA413F01-8AFF-4C14-9784-3E6A8CA9A4ED}/": {
+    "": 0
+   },
+   "{FB5AC345-200B-44D2-9FFA-69B7D44FC36F}/": {
+    "": 0
+   }
+  },
+  "addins": {
+   "{16CD686E-C548-4D8B-9A4C-02406B7E20D7}": {
+    "title": "MiSUMi RAPiD Design",
+    "startup": 1
+   },
+   "{219180B0-7183-4FE2-B167-4E2BFE534004}": {
+    "title": "3DEXPERIENCE Marketplace",
+    "startup": 0
+   },
+   "{34944D43-D019-4D16-B12B-363C05BB7457}": {
+    "title": "Presentation Manager",
+    "startup": null
+   },
+   "{898f63ef-5658-48fe-946e-d83ec7dc63b8}": {
+    "title": "SOLIDWORKS XPS Driver",
+    "startup": null
+   },
+   "{db5c0a5b-0ca7-4576-a0d8-170da9121a45}": {
+    "title": "Altium CoDesigner",
+    "startup": null
+   },
+   "{fb5ac345-200b-44d2-9ffa-69b7d44fc36f}": {
+    "title": "3DEXPERIENCE Exchange",
+    "startup": null
+   }
+  }
+ },
+ "templates": {
+  "part": "C:\\CADSystem\\01_Solidworks\\01_System\\01_DocumentTemplate\\02_Part\\部品.prtdot",
+  "asm": "C:\\CADSystem\\01_Solidworks\\01_System\\01_DocumentTemplate\\03_Asem\\アセンブリ.asmdot",
+  "drw": "~BLANK_DRAW_TEMPLATE.drwdot"
+ },
+ "user_prefs": {
+  "anim": 0.5,
+  "mate_anim": 0.5,
+  "normal_to": true,
+  "input_dim": true,
+  "always_tpl": true
+ },
+ "suites": [
+  "manual"
+ ],
+ "graphics_caps": {
+  "realview_big": false,
+  "realview": false
+ },
+ "total_seconds": 4149.7
+}
