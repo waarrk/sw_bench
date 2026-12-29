@@ -5,7 +5,7 @@ GPU などを替える前と後で同じように測り，効いた部品と効�
 
 ## 測定の例
 
-交換前の PC（Core i9-10900K，Quadro K2000，メモリ 49050 MB，SOLIDWORKS 2024）で測った結果 3つと，別の PC との比較 1つ．根拠と残りの図は [analysis/README.md](analysis/README.md)．
+交換前の PC（Core i9-10900K，Quadro K2000，メモリ 49050 MB，SOLIDWORKS 2024）で測った結果を示す．4節目だけは別の PC と比較した結果である．根拠と残りの図は [analysis/README.md](analysis/README.md) にある．
 
 ### CPU のコア数とクロック
 
@@ -31,7 +31,7 @@ GDI ハンドルは 1部品あたり 2.0個増えるが，落ちる直前でも�
 ### 別の PC との比較
 
 ThinkPad P14s（Core i7-1360P，RTX A500，SOLIDWORKS 2026）の時間を交換前の PC の時間で割った比である．
-図の 20処理のうち 18処理で 1 を下回り，構成部品の差し替えと断面での描画は 0.12 と 0.17 まで縮む．値は [results/compare_before_p14s.md](results/compare_before_p14s.md)．
+図の 20処理のうち 18処理で 1 を下回り，構成部品の差し替えと断面での描画は 0.12 と 0.17 まで縮む．全処理の値は [results/compare_before_p14s.md](results/compare_before_p14s.md) にある．
 
 <img src="analysis/fig/p14s_time_ratio.png" width="720">
 
